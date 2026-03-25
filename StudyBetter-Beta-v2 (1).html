@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyBetter — Beta v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06060e;--surf:#0d0d1a;--card:#111120;--bord:#1e1e30;
+  --a:#64ffda;--b:#7b93ff;--c:#ff6b9d;--d:#ffce5c;--e:#a78bfa;--f:#4ade80;
+  --tx:#dde2f0;--mu:#5a607a;--rad:14px;
+  --fh:'Syne',sans-serif;--fb:'Fraunces',serif;--fm:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--tx);font-family:var(--fb);display:flex;flex-direction:column;}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.5;}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;border-bottom:1px solid var(--bord);height:52px;flex-shrink:0;background:rgba(6,6,14,.95);backdrop-filter:blur(16px);z-index:100;position:relative;}
+.logo-area{display:flex;align-items:center;gap:9px;padding:0 20px;border-right:1px solid var(--bord);height:100%;min-width:170px;}
+.logo{font-family:var(--fh);font-weight:800;font-size:1rem;background:linear-gradient(110deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.beta{font-family:var(--fm);font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;background:rgba(100,255,218,.1);color:var(--a);border:1px solid rgba(100,255,218,.25);padding:3px 8px;border-radius:100px;}
+.nav-row{display:flex;gap:2px;padding:0 12px;flex:1;overflow-x:auto;}
+.npill{font-family:var(--fm);font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;padding:7px 15px;border-radius:100px;border:none;background:transparent;color:var(--mu);cursor:pointer;transition:all .18s;white-space:nowrap;flex-shrink:0;}
+.npill:hover,.npill.on{background:var(--card);color:var(--tx);}
+.npill.on{color:var(--a);}
+.topbar-r{display:flex;align-items:center;gap:10px;padding:0 16px;border-left:1px solid var(--bord);height:100%;flex-shrink:0;}
+.xp-wrap{display:flex;flex-direction:column;gap:3px;min-width:120px;}
+.xp-lbl{font-family:var(--fm);font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);display:flex;justify-content:space-between;}
+.xp-track{height:3px;background:var(--bord);border-radius:3px;overflow:hidden;}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--a),var(--b));transition:width .5s ease;width:0%;}
+
+/* ── SHELL ── */
+.shell{display:flex;flex:1;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:208px;flex-shrink:0;border-right:1px solid var(--bord);overflow-y:auto;background:var(--surf);display:flex;flex-direction:column;gap:0;}
+.sb-sec{padding:8px 10px 0;}
+.sb-lbl{font-family:var(--fm);font-size:.52rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);padding:10px 8px 5px;}
+.sb-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;cursor:pointer;transition:all .15s;font-size:.79rem;line-height:1.3;border:1px solid transparent;margin-bottom:2px;}
+.sb-item:hover{background:var(--card);}
+.sb-item.on{background:rgba(100,255,218,.07);border-color:rgba(100,255,218,.2);color:var(--a);}
+.sb-item.faded{opacity:.42;}
+.sb-num{font-family:var(--fm);font-size:.55rem;color:var(--mu);width:16px;flex-shrink:0;}
+.sb-item.on .sb-num{color:var(--a);}
+.sb-ck{margin-left:auto;font-size:.75rem;color:var(--a);}
+.sb-icon{font-size:.9rem;flex-shrink:0;}
+.subj-btn{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;cursor:pointer;transition:all .15s;font-size:.79rem;border:1px solid transparent;margin-bottom:2px;width:100%;background:transparent;color:var(--tx);text-align:left;}
+.subj-btn:hover{background:var(--card);}
+.subj-btn.on{background:rgba(123,147,255,.08);border-color:rgba(123,147,255,.22);color:var(--b);}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* ── MAIN ── */
+main{flex:1;overflow-y:auto;padding:26px 30px;}
+.view{display:none;animation:fd .26s ease;}
+.view.on{display:block;}
+@keyframes fd{from{opacity:0;transform:translateY(9px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── PAGE HEADER ── */
+.ph{margin-bottom:22px;}
+.ph-sup{font-family:var(--fm);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mu);margin-bottom:5px;}
+.ph-title{font-family:var(--fh);font-weight:800;font-size:1.65rem;line-height:1.05;letter-spacing:-.02em;}
+.ph-sub{color:var(--mu);font-size:.87rem;margin-top:5px;line-height:1.6;}
+
+/* ── STATS ── */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:24px;}
+.stat{background:var(--card);border:1px solid var(--bord);border-radius:12px;padding:15px;text-align:center;}
+.stat-v{font-family:var(--fh);font-size:1.55rem;font-weight:800;}
+.stat-l{font-family:var(--fm);font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin-top:4px;}
+
+/* ── HOME GRID ── */
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:11px;}
+.hcard{background:var(--card);border:1px solid var(--bord);border-radius:var(--rad);padding:17px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.hcard::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 15%,var(--hc,rgba(100,255,218,.06)),transparent 65%);pointer-events:none;}
+.hcard:hover{border-color:var(--a);transform:translateY(-2px);}
+.hcard-icon{font-size:1.3rem;margin-bottom:9px;}
+.hcard-n{font-family:var(--fm);font-size:.56rem;letter-spacing:.1em;color:var(--mu);margin-bottom:4px;}
+.hcard-title{font-family:var(--fh);font-size:.86rem;font-weight:700;line-height:1.25;}
+.hcard-done{position:absolute;top:10px;right:10px;font-size:.75rem;}
+.hcard.is-done{opacity:.48;}
+
+/* ── TIP VIEW ── */
+.tip-hero{background:var(--card);border:1px solid var(--bord);border-radius:var(--rad);padding:28px;margin-bottom:18px;position:relative;overflow:hidden;}
+.tip-hero::after{content:'';position:absolute;top:-70px;right:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,var(--tc,rgba(100,255,218,.1)),transparent 70%);pointer-events:none;}
+.tip-num{font-family:var(--fm);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mu);margin-bottom:9px;}
+.tip-title{font-family:var(--fh);font-size:1.45rem;font-weight:800;line-height:1.1;margin-bottom:11px;}
+.tip-body{color:#8899b0;line-height:1.8;font-size:.91rem;}
+.tip-badge{display:inline-block;font-family:var(--fm);font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;padding:4px 11px;border-radius:100px;margin-top:12px;border:1px solid;}
+.res-card{background:var(--card);border:1px solid var(--bord);border-radius:var(--rad);padding:20px;margin-bottom:15px;}
+.res-head{font-family:var(--fh);font-weight:700;font-size:.92rem;margin-bottom:12px;}
+.res-link{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:9px;background:var(--surf);border:1px solid var(--bord);margin-bottom:7px;text-decoration:none;color:var(--tx);transition:all .18s;font-size:.83rem;}
+.res-link:hover{border-color:var(--b);color:var(--b);}
+.res-link span{font-family:var(--fm);font-size:.58rem;color:var(--mu);margin-left:auto;}
+.mark-row{display:flex;align-items:center;gap:10px;margin-top:16px;}
+
+/* ── BUTTONS ── */
+.btn{font-family:var(--fm);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;padding:9px 19px;border-radius:100px;border:none;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-a{background:var(--a);color:#06060e;font-weight:500;}
+.btn-a:hover{box-shadow:0 4px 18px rgba(100,255,218,.3);transform:translateY(-1px);}
+.btn-b{background:transparent;border:1px solid var(--bord);color:var(--mu);}
+.btn-b:hover{border-color:var(--a);color:var(--a);}
+.btn-c{background:rgba(123,147,255,.12);color:var(--b);border:1px solid rgba(123,147,255,.25);}
+.btn-c:hover{background:rgba(123,147,255,.22);}
+.btn-d{background:rgba(100,255,218,.1);color:var(--a);border:1px solid rgba(100,255,218,.25);}
+.btn-green{background:var(--f);color:#06060e;font-weight:600;}
+
+/* ── LEARN PAGE ── */
+.learn-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.ltab{font-family:var(--fm);font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;padding:8px 16px;border-radius:100px;border:1px solid var(--bord);background:transparent;color:var(--mu);cursor:pointer;transition:all .18s;white-space:nowrap;}
+.ltab:hover,.ltab.on{background:var(--card);color:var(--b);border-color:var(--b);}
+
+.lesson-card{background:var(--card);border:1px solid var(--bord);border-radius:var(--rad);padding:26px;margin-bottom:16px;}
+.lesson-title{font-family:var(--fh);font-weight:800;font-size:1.2rem;margin-bottom:14px;line-height:1.2;}
+.lesson-body{color:#8fa0b8;line-height:1.85;font-size:.9rem;}
+.lesson-body h3{font-family:var(--fh);font-size:1rem;color:var(--tx);margin:18px 0 8px;}
+.lesson-body p{margin-bottom:10px;}
+.lesson-body ul{padding-left:20px;margin-bottom:10px;}
+.lesson-body ul li{margin-bottom:6px;}
+.lesson-body .highlight{background:rgba(100,255,218,.08);border-left:3px solid var(--a);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;color:var(--tx);}
+.lesson-body .formula{background:var(--surf);border:1px solid var(--bord);border-radius:8px;padding:12px 16px;font-family:var(--fm);font-size:.85rem;color:var(--d);margin:12px 0;text-align:center;}
+.lesson-body .example{background:rgba(123,147,255,.06);border:1px solid rgba(123,147,255,.15);border-radius:8px;padding:14px;margin:12px 0;}
+.lesson-body .example strong{color:var(--b);font-family:var(--fh);}
+
+/* ── IN-APP QUIZ ── */
+.iq-card{background:var(--card);border:1px solid var(--bord);border-radius:var(--rad);padding:22px;}
+.iq-progress{height:3px;background:var(--bord);border-radius:3px;margin-bottom:18px;overflow:hidden;}
+.iq-prog-fill{height:100%;background:linear-gradient(90deg,var(--b),var(--e));border-radius:3px;transition:width .4s ease;}
+.iq-q{font-size:.95rem;line-height:1.65;margin-bottom:16px;padding:14px;background:var(--surf);border-radius:10px;border:1px solid var(--bord);}
+.iq-opt{background:var(--surf);border:1px solid var(--bord);border-radius:10px;padding:11px 15px;cursor:pointer;transition:all .18s;margin-bottom:7px;font-size:.88rem;}
+.iq-opt:hover:not(.locked){border-color:var(--b);background:rgba(123,147,255,.06);}
+.iq-opt.correct{border-color:var(--a);background:rgba(100,255,218,.08);color:var(--a);}
+.iq-opt.wrong{border-color:var(--c);background:rgba(255,107,157,.07);color:var(--c);}
+.iq-explain{background:rgba(100,255,218,.05);border:1px solid rgba(100,255,218,.15);border-radius:9px;padding:13px;margin-top:12px;font-size:.85rem;line-height:1.65;color:#9fbfb0;display:none;}
+.iq-footer{display:flex;align-items:center;gap:12px;margin-top:14px;}
+.iq-score{font-family:var(--fm);font-size:.68rem;color:var(--mu);}
+.result-banner{background:var(--card);border:1px solid var(--bord);border-radius:var(--rad);padding:32px;text-align:center;}
+.result-score{font-family:var(--fh);font-size:3rem;font-weight:800;margin:10px 0;}
+.result-msg{color:var(--mu);font-size:.9rem;margin-bottom:20px;}
+
+/* ── FILL IN THE BLANK ── */
+.fitb-card{background:var(--card);border:1px solid var(--bord);border-radius:var(--rad);padding:22px;margin-bottom:14px;}
+.fitb-sentence{font-size:1rem;line-height:1.9;margin-bottom:14px;}
+.fitb-input{background:var(--surf);border:none;border-bottom:2px solid var(--b);color:var(--tx);font-family:var(--fb);font-size:1rem;padding:2px 6px;outline:none;min-width:100px;max-width:160px;text-align:center;transition:border-color .2s;}
+.fitb-input:focus{border-color:var(--a);}
+.fitb-input.correct{border-color:var(--a);color:var(--a);}
+.fitb-input.wrong{border-color:var(--c);color:var(--c);}
+.fitb-result{font-family:var(--fm);font-size:.7rem;margin-top:10px;display:none;}
+
+/* ── MATCHING ── */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.match-col{display:flex;flex-direction:column;gap:7px;}
+.match-item{background:var(--surf);border:1px solid var(--bord);border-radius:9px;padding:10px 13px;cursor:pointer;transition:all .18s;font-size:.85rem;text-align:center;user-select:none;}
+.match-item:hover{border-color:var(--b);}
+.match-item.selected{border-color:var(--d);background:rgba(255,206,92,.08);color:var(--d);}
+.match-item.matched{border-color:var(--a);background:rgba(100,255,218,.07);color:var(--a);cursor:default;opacity:.7;}
+.match-item.wrong-flash{border-color:var(--c);background:rgba(255,107,157,.08);animation:shake .3s ease;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}};
+
+/* ── TOOLS ── */
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:15px;}
+.tool-card{background:var(--card);border:1px solid var(--bord);border-radius:var(--rad);padding:21px;}
+.tc-head{font-family:var(--fh);font-weight:700;font-size:.93rem;margin-bottom:13px;display:flex;align-items:center;gap:7px;}
+input,textarea,select{width:100%;background:var(--surf);border:1px solid var(--bord);border-radius:9px;padding:9px 12px;color:var(--tx);font-family:var(--fb);font-size:.87rem;outline:none;transition:border-color .2s;}
+input:focus,textarea:focus,select:focus{border-color:var(--a);}
+textarea{resize:vertical;min-height:76px;}
+.row{display:flex;gap:8px;}
+.output{background:var(--surf);border:1px solid var(--bord);border-radius:9px;padding:13px;font-size:.84rem;line-height:1.7;margin-top:11px;white-space:pre-wrap;word-break:break-word;min-height:48px;}
+
+/* ── TIMER ── */
+.timer-face{font-family:var(--fm);font-size:3rem;text-align:center;letter-spacing:.07em;color:var(--a);text-shadow:0 0 28px rgba(100,255,218,.22);margin:12px 0 5px;}
+.timer-lbl{font-family:var(--fm);font-size:.58rem;text-align:center;color:var(--mu);letter-spacing:.1em;text-transform:uppercase;margin-bottom:13px;}
+.timer-btns{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;}
+
+/* ── FLASHCARD ── */
+.fc-card{background:var(--surf);border:2px solid var(--bord);border-radius:var(--rad);padding:34px 20px;text-align:center;cursor:pointer;min-height:145px;display:flex;align-items:center;justify-content:center;font-size:1rem;line-height:1.6;transition:all .28s;user-select:none;position:relative;}
+.fc-card:hover{border-color:var(--b);}
+.fc-hint{position:absolute;bottom:9px;right:13px;font-family:var(--fm);font-size:.54rem;color:var(--mu);}
+.fc-nav{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:9px;}
+.fc-ctr{font-family:var(--fm);font-size:.66rem;color:var(--mu);}
+
+/* ── CHECKLIST ── */
+.ck-item{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-bottom:1px solid var(--bord);}
+.ck-item:last-child{border-bottom:none;}
+.ck-box{width:17px;height:17px;border:2px solid var(--bord);border-radius:5px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.68rem;transition:all .18s;margin-top:2px;}
+.ck-box.t{background:var(--a);border-color:var(--a);color:#06060e;}
+.ck-txt{font-size:.87rem;line-height:1.5;}
+.ck-txt.t{text-decoration:line-through;color:var(--mu);}
+
+/* ── SUBJECTS RES ── */
+.subj-hero{background:var(--card);border:1px solid var(--bord);border-radius:var(--rad);padding:22px;margin-bottom:16px;}
+.sres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px;}
+.sres{display:flex;flex-direction:column;gap:5px;background:var(--surf);border:1px solid var(--bord);border-radius:11px;padding:13px;text-decoration:none;color:var(--tx);transition:all .18s;}
+.sres:hover{border-color:var(--b);transform:translateY(-1px);}
+.sres-name{font-family:var(--fh);font-size:.83rem;font-weight:700;}
+.sres-desc{font-size:.74rem;color:var(--mu);line-height:1.4;}
+.sres-url{font-family:var(--fm);font-size:.57rem;color:var(--b);margin-top:2px;}
+
+/* ── QUIZ (tools) ── */
+.quiz-q-box{font-size:.93rem;line-height:1.6;margin-bottom:13px;padding:13px;background:var(--surf);border-radius:9px;border:1px solid var(--bord);}
+.quiz-opt{background:var(--surf);border:1px solid var(--bord);border-radius:9px;padding:10px 14px;cursor:pointer;transition:all .18s;margin-bottom:6px;font-size:.87rem;}
+.quiz-opt:hover:not(.locked){border-color:var(--b);}
+.quiz-opt.correct{border-color:var(--a);background:rgba(100,255,218,.07);color:var(--a);}
+.quiz-opt.wrong{border-color:var(--c);background:rgba(255,107,157,.07);color:var(--c);}
+
+/* ── HIDDEN ── */
+.hidden{display:none!important;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--bord);border-radius:4px;}
+
+/* ── SUBJECT TABS ── */
+.stab-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px;}
+.stab{font-family:var(--fm);font-size:.6rem;letter-spacing:.07em;text-transform:uppercase;padding:7px 13px;border-radius:100px;border:1px solid var(--bord);background:transparent;color:var(--mu);cursor:pointer;transition:all .18s;white-space:nowrap;}
+.stab:hover,.stab.on{background:var(--card);color:var(--b);border-color:rgba(123,147,255,.4);}
+
+/* ── SECTION SEP ── */
+.sep{font-family:var(--fm);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin:20px 0 13px;display:flex;align-items:center;gap:10px;}
+.sep::after{content:'';flex:1;height:1px;background:var(--bord);}
+
+/* ── LEARN TAB CONTENT ── */
+.learn-view{display:none;}
+.learn-view.on{display:block;}
+
+@media(max-width:720px){.sidebar{width:52px;}.sb-item > *:not(.sb-icon):not(.sb-ck){display:none;}.sb-num{display:none;}.stat-row{grid-template-columns:1fr 1fr;}main{padding:16px;}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo-area">
+    <div class="logo">StudyBetter</div>
+    <div class="beta">Beta v2</div>
+  </div>
+  <div class="nav-row">
+    <button class="npill on" onclick="showPage('home')">🏠 Home</button>
+    <button class="npill" onclick="showPage('learn')">🧠 Learn</button>
+    <button class="npill" onclick="showPage('tips')">📚 20 Tips</button>
+    <button class="npill" onclick="showPage('subjects')">🎓 Subjects</button>
+    <button class="npill" onclick="showPage('tools')">⚡ Tools</button>
+  </div>
+  <div class="topbar-r">
+    <div class="xp-wrap">
+      <div class="xp-lbl"><span>Tips Done</span><span id="xp-txt">0/20</span></div>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-sec">
+    <div class="sb-lbl">Pages</div>
+    <div class="sb-item" onclick="showPage('home')"><span class="sb-icon">🏠</span><span>Home</span></div>
+    <div class="sb-item" onclick="showPage('learn')"><span class="sb-icon">🧠</span><span>Learn</span></div>
+    <div class="sb-item" onclick="showPage('subjects')"><span class="sb-icon">🎓</span><span>Subjects</span></div>
+    <div class="sb-item" onclick="showPage('tools')"><span class="sb-icon">⚡</span><span>Tools</span></div>
+  </div>
+  <div class="sb-sec" style="flex:1;">
+    <div class="sb-lbl">20 Tips</div>
+    <div id="tip-sidebar"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main id="main">
+
+<!-- ══ HOME ══ -->
+<div class="view on" id="pg-home">
+  <div class="ph">
+    <div class="ph-sup">Welcome Back</div>
+    <div class="ph-title">Your Study Dashboard</div>
+    <div class="ph-sub">Lessons, quizzes, tips, tools — everything to study smarter. 🎯</div>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-v" id="s-done" style="color:var(--a)">0</div><div class="stat-l">Tips Done</div></div>
+    <div class="stat"><div class="stat-v" id="s-pct" style="color:var(--b)">0%</div><div class="stat-l">Progress</div></div>
+    <div class="stat"><div class="stat-v" style="color:var(--c)">14</div><div class="stat-l">Subjects</div></div>
+    <div class="stat"><div class="stat-v" style="color:var(--d)">7</div><div class="stat-l">Tools</div></div>
+  </div>
+  <div style="font-family:var(--fm);font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin-bottom:13px;">All 20 Study Tips</div>
+  <div class="home-grid" id="home-grid"></div>
+</div>
+
+<!-- ══ LEARN ══ -->
+<div class="view" id="pg-learn">
+  <div class="ph">
+    <div class="ph-sup">In-App Learning</div>
+    <div class="ph-title">Learn Right Here 🧠</div>
+    <div class="ph-sub">Full lessons, interactive quizzes, fill-in-the-blank, and matching games — no website needed.</div>
+  </div>
+  <div class="learn-tabs" id="learn-tabs"></div>
+  <div id="learn-content"></div>
+</div>
+
+<!-- ══ TIPS ══ -->
+<div class="view" id="pg-tips">
+  <div class="ph">
+    <div class="ph-sup">Study Techniques</div>
+    <div class="ph-title">20 Ways to Study Better</div>
+    <div class="ph-sub">Select a tip from the sidebar to explore it in detail.</div>
+  </div>
+  <div id="tip-view">
+    <div style="text-align:center;padding:60px;color:var(--mu);font-size:.9rem;">← Choose a tip from the sidebar</div>
+  </div>
+</div>
+
+<!-- ══ SUBJECTS ══ -->
+<div class="view" id="pg-subjects">
+  <div class="ph">
+    <div class="ph-sup">Resource Hub</div>
+    <div class="ph-title">Subject Resources</div>
+    <div class="ph-sub">Best free websites for every subject.</div>
+  </div>
+  <div class="stab-row" id="stab-row"></div>
+  <div id="subj-content"></div>
+</div>
+
+<!-- ══ TOOLS ══ -->
+<div class="view" id="pg-tools">
+  <div class="ph">
+    <div class="ph-sup">Study Arsenal</div>
+    <div class="ph-title">Built-In Tools</div>
+    <div class="ph-sub">All tools work offline — no sign-up needed.</div>
+  </div>
+  <div class="tools-grid">
+
+    <div class="tool-card">
+      <div class="tc-head" style="color:var(--c)">🍅 Pomodoro Timer</div>
+      <div class="timer-face" id="pomo-face">25:00</div>
+      <div class="timer-lbl" id="pomo-lbl">Focus Session</div>
+      <div class="timer-btns">
+        <button class="btn btn-a" id="pomo-btn" onclick="togglePomo()">Start</button>
+        <button class="btn btn-b" onclick="resetPomo()">Reset</button>
+        <button class="btn btn-b" onclick="setPomo(5,'Short Break')">5m</button>
+        <button class="btn btn-b" onclick="setPomo(15,'Long Break')">15m</button>
+        <button class="btn btn-b" onclick="setPomo(25,'Focus')">25m</button>
+      </div>
+    </div>
+
+    <div class="tool-card" style="grid-row:span 2;">
+      <div class="tc-head" style="color:var(--b)">🃏 Flashcard Maker</div>
+      <div class="row" style="margin-bottom:9px;">
+        <input type="text" id="fc-front" placeholder="Front — question">
+        <input type="text" id="fc-back" placeholder="Back — answer">
+        <button class="btn btn-a" onclick="addCard()" style="white-space:nowrap;">Add</button>
+      </div>
+      <div id="fc-area" class="fc-card hidden" onclick="flipCard()">
+        <span id="fc-text"></span><span class="fc-hint">tap to flip</span>
+      </div>
+      <div class="fc-nav hidden" id="fc-nav">
+        <button class="btn btn-b" onclick="prevCard()">◀</button>
+        <span class="fc-ctr" id="fc-ctr"></span>
+        <button class="btn btn-b" onclick="nextCard()">▶</button>
+        <button class="btn btn-b" onclick="shuffleCards()">🔀</button>
+      </div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tc-head" style="color:var(--a)">📝 Note Summariser</div>
+      <textarea id="note-in" placeholder="Paste notes here…"></textarea>
+      <button class="btn btn-a" style="margin-top:9px;" onclick="summarise()">Summarise</button>
+      <div class="output hidden" id="note-out"></div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tc-head" style="color:var(--d)">🎯 Daily Goals</div>
+      <div class="row" style="margin-bottom:10px;">
+        <input type="text" id="goal-in" placeholder="Add a study goal…" onkeydown="if(event.key==='Enter')addGoal()">
+        <button class="btn btn-a" onclick="addGoal()">Add</button>
+      </div>
+      <div id="goal-list"></div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tc-head" style="color:var(--e)">🧠 General Quiz</div>
+      <div class="quiz-q-box" id="qz-q"></div>
+      <div id="qz-opts"></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:11px;">
+        <button class="btn btn-a" onclick="nextQ()">Next →</button>
+        <span style="font-family:var(--fm);font-size:.66rem;color:var(--mu);" id="qz-score"></span>
+      </div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tc-head" style="color:var(--c)">🎵 Focus Music</div>
+      <div style="display:grid;gap:7px;">
+        <a href="https://www.youtube.com/watch?v=jfKfPfyJRdk" target="_blank" class="res-link">🎧 Lo-Fi Hip Hop Radio<span>YouTube</span></a>
+        <a href="https://www.youtube.com/watch?v=5qap5aO4i9A" target="_blank" class="res-link">🌧 Rain & Thunder<span>YouTube</span></a>
+        <a href="https://mynoise.net/" target="_blank" class="res-link">🔊 myNoise<span>mynoise.net</span></a>
+        <a href="https://www.noisli.com/" target="_blank" class="res-link">🌿 Noisli<span>noisli.com</span></a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ════════════════════════════════════════
+//   DATA — TIPS
+// ════════════════════════════════════════
+const TIPS=[
+  {icon:'🍅',color:'#ff6b9d',tag:'Time Management',title:'The Pomodoro Technique',body:'Study in focused 25-minute blocks followed by a 5-minute break. After 4 rounds, take a 15–30 minute break. This rhythmic structure preserves mental energy and prevents burnout, making long study sessions sustainable.',resources:[{name:'Pomofocus.io',url:'https://pomofocus.io',desc:'Free Pomodoro timer app'},{name:'TomatoTimer',url:'https://tomato-timer.com',desc:'Simple web-based Pomodoro'},{name:'Forest App',url:'https://www.forestapp.cc',desc:'Focus timer that grows a tree'}]},
+  {icon:'🔁',color:'#64ffda',tag:'Memory',title:'Active Recall Practice',body:'Instead of re-reading your notes, close them and try to recall information from memory. Testing yourself — even incorrectly — builds stronger, longer-lasting memories than passive review.',resources:[{name:'Anki Flashcards',url:'https://apps.ankiweb.net',desc:'Spaced repetition flashcard app'},{name:'Quizlet',url:'https://quizlet.com',desc:'Make & share flashcard sets'},{name:'RemNote',url:'https://remnote.com',desc:'Notes + integrated flashcards'}]},
+  {icon:'📅',color:'#7b93ff',tag:'Memory',title:'Spaced Repetition',body:'Review material at increasing intervals — 1 day, 3 days, 1 week, 2 weeks. This exploits the spacing effect: your brain retains far more when it revisits information just before it would otherwise forget it.',resources:[{name:'Anki',url:'https://apps.ankiweb.net',desc:'The gold standard SRS tool'},{name:'SuperMemo',url:'https://supermemo.com',desc:'Original spaced repetition software'},{name:'Mochi Cards',url:'https://mochi.cards',desc:'Modern SRS flashcard app'}]},
+  {icon:'✍️',color:'#ffce5c',tag:'Learning',title:'The Feynman Technique',body:'Explain a concept as if teaching it to a child. Where you stumble reveals gaps in understanding. Go back, fill those gaps, and try again. One of the most powerful self-teaching methods ever devised.',resources:[{name:'Notion Notes',url:'https://www.notion.so',desc:'Organise your explanations'},{name:'Obsidian',url:'https://obsidian.md',desc:'Linked knowledge base'},{name:'YouTube — Feynman',url:'https://www.youtube.com/results?search_query=feynman+technique',desc:'Video walkthroughs'}]},
+  {icon:'🗺️',color:'#a78bfa',tag:'Note-Taking',title:'Mind Mapping',body:'Start with a central idea, branch out to related concepts, and connect them visually. Mind maps mirror how your brain stores associative knowledge, making them powerful for essays and complex topics.',resources:[{name:'MindMeister',url:'https://www.mindmeister.com',desc:'Online mind mapping tool'},{name:'Coggle',url:'https://coggle.it',desc:'Free collaborative mind maps'},{name:'XMind',url:'https://www.xmind.net',desc:'Professional mind mapping app'}]},
+  {icon:'🌙',color:'#64ffda',tag:'Health',title:'Prioritise Sleep',body:'Sleep is when your brain consolidates memories and clears metabolic waste. Studying then sleeping immediately improves long-term retention. Aim for 7–9 hours — never sacrifice sleep for cramming.',resources:[{name:'Sleep Foundation',url:'https://www.sleepfoundation.org',desc:'Science-backed sleep guidance'},{name:'Huberman Lab',url:'https://hubermanlab.com',desc:'Sleep & performance science'},{name:'Sleep Cycle App',url:'https://www.sleepcycle.com',desc:'Smart sleep tracking'}]},
+  {icon:'💧',color:'#7b93ff',tag:'Health',title:'Stay Hydrated',body:'Even mild dehydration (1–2%) impairs concentration, working memory, and cognitive performance. Keep water at your desk and drink before you feel thirsty.',resources:[{name:'NHS Hydration Tips',url:'https://www.nhs.uk/live-well/eat-well/',desc:'Health authority guidance'},{name:'WaterMinder App',url:'https://waterminder.com',desc:'Water tracking app'}]},
+  {icon:'🏃',color:'#ff6b9d',tag:'Health',title:'Exercise Regularly',body:'Aerobic exercise boosts BDNF, which promotes growth of new brain cells. Even a 20-minute brisk walk before studying improves focus and memory encoding for hours.',resources:[{name:'Nike Training Club',url:'https://www.nike.com/ntc-app',desc:'Free workout app'},{name:'7-Minute Workout',url:'https://7minuteworkout.jnj.com',desc:'Science-based quick workouts'}]},
+  {icon:'📵',color:'#ffce5c',tag:'Environment',title:'Eliminate Distractions',body:'Every notification hijacks your prefrontal cortex for up to 23 minutes. Put your phone on Do Not Disturb, use website blockers, and create a dedicated study environment.',resources:[{name:'Freedom App',url:'https://freedom.to',desc:'Block distracting websites'},{name:'Cold Turkey',url:'https://getcoldturkey.com',desc:'Hardcore website/app blocker'}]},
+  {icon:'🎯',color:'#a78bfa',tag:'Planning',title:'Set SMART Goals',body:'Vague goals fail. SMART goals are Specific, Measurable, Achievable, Relevant, and Time-bound. "Complete chapters 3–5 and do 20 practice questions by 6 PM" — that is a SMART goal.',resources:[{name:'Todoist',url:'https://todoist.com',desc:'Task manager for goal tracking'},{name:'MindTools',url:'https://www.mindtools.com/a4wo118/smart-goals',desc:'SMART goal guide'}]},
+  {icon:'🧩',color:'#64ffda',tag:'Learning',title:'Interleaved Practice',body:'Mix multiple subjects in a single session rather than studying one topic until mastered. Interleaving feels harder but produces dramatically better long-term retention.',resources:[{name:'Khan Academy',url:'https://www.khanacademy.org',desc:'Mixed practice across all subjects'},{name:'Brilliant.org',url:'https://brilliant.org',desc:'Interleaved STEM problem sets'}]},
+  {icon:'🗣️',color:'#7b93ff',tag:'Learning',title:'Teach to Learn',body:'Teaching someone else reveals exactly what you understand deeply and where your gaps are. Find a study partner, join a group, or teach concepts aloud to yourself.',resources:[{name:'StudyStream',url:'https://studystream.live',desc:'Live study-with-me community'},{name:'Discord Study Servers',url:'https://discord.com',desc:'Find study communities'}]},
+  {icon:'📝',color:'#ff6b9d',tag:'Note-Taking',title:'Cornell Note Method',body:'Divide your page into three sections: cues/questions (left), main notes (right), and a summary (bottom). This structure forces active engagement and makes reviewing far more efficient.',resources:[{name:'Cornell Guide',url:'https://lsc.cornell.edu/how-to-study/taking-notes/cornell-note-taking-system/',desc:'Official Cornell guide'},{name:'GoodNotes',url:'https://www.goodnotes.com',desc:'Digital notebook for Cornell notes'}]},
+  {icon:'🔊',color:'#ffce5c',tag:'Learning',title:'Read Aloud',body:'Reading aloud forces slower, more deliberate processing and recruits your auditory memory in addition to visual memory. Studies show it can improve recall by up to 25%.',resources:[{name:'NaturalReader',url:'https://www.naturalreaders.com',desc:'Text-to-speech for your notes'},{name:'Speechify',url:'https://speechify.com',desc:'Listen to any document'}]},
+  {icon:'❓',color:'#a78bfa',tag:'Learning',title:'Ask More Questions',body:'Replace passive note-taking with question generation. For every concept, ask "What is this really saying?", "Why does this work?", and "How does this connect to what I know?"',resources:[{name:'StackExchange',url:'https://stackexchange.com',desc:'Q&A for every academic field'},{name:'Quora',url:'https://www.quora.com',desc:'Questions across all topics'}]},
+  {icon:'🕐',color:'#64ffda',tag:'Planning',title:'Study at Your Peak',body:'Identify your chronotype — are you sharpest in the morning, afternoon, or evening? Schedule the hardest work during your peak mental energy window.',resources:[{name:'Chronotype Quiz',url:'https://mctq.de/en/mctq/',desc:'Discover your sleep chronotype'},{name:'Cal Newport',url:'https://calnewport.com/books/deep-work/',desc:'Peak scheduling strategies'}]},
+  {icon:'🖊️',color:'#7b93ff',tag:'Note-Taking',title:'Handwrite Key Notes',body:'Writing by hand forces you to paraphrase and condense, leading to deeper processing and significantly better conceptual understanding than verbatim typing.',resources:[{name:'GoodNotes',url:'https://www.goodnotes.com',desc:'iPad handwriting notes app'},{name:'Research Paper',url:'https://journals.sagepub.com/doi/10.1177/0956797614524581',desc:'Original handwriting study'}]},
+  {icon:'🔗',color:'#ff6b9d',tag:'Learning',title:'Connect to Prior Knowledge',body:'Every time you learn something new, actively look for connections to things you already know. This builds a richer mental web where each node supports others.',resources:[{name:'Obsidian',url:'https://obsidian.md',desc:'Knowledge graph for your notes'},{name:'Roam Research',url:'https://roamresearch.com',desc:'Bidirectional linked notes'}]},
+  {icon:'📊',color:'#ffce5c',tag:'Planning',title:'Review & Reflect Weekly',body:'Set aside 20–30 minutes every Sunday to review what you studied, update your goals, and plan the coming week. Weekly reviews compound over a semester.',resources:[{name:'Notion Planner',url:'https://www.notion.so/templates/weekly-planner',desc:'Free weekly planner template'},{name:'Google Calendar',url:'https://calendar.google.com',desc:'Schedule your review blocks'}]},
+  {icon:'🌱',color:'#a78bfa',tag:'Mindset',title:'Embrace a Growth Mindset',body:'Students who believe intelligence is fixed give up when faced with difficulty. Growth mindset students see struggle as the mechanism of learning. Effort and strategy build lasting ability.',resources:[{name:'Carol Dweck TED Talk',url:'https://www.ted.com/talks/carol_dweck_the_power_of_believing_that_you_can_improve',desc:'The original growth mindset talk'},{name:'Khan Academy Mindset',url:'https://www.khanacademy.org/college-careers-more/learnstorm-growth-mindset-activities-us',desc:'Growth mindset activities'}]}
+];
+
+// ════════════════════════════════════════
+//   DATA — SUBJECTS (external resources)
+// ════════════════════════════════════════
+const SUBJECTS=[
+  {id:'math',icon:'📐',color:'#64ffda',name:'Mathematics',desc:'Arithmetic to calculus, algebra, statistics, and beyond.',resources:[{name:'Khan Academy Math',url:'https://khanacademy.org/math',desc:'Full K-12 and college math curriculum'},{name:'Desmos Calculator',url:'https://www.desmos.com/calculator',desc:'Most powerful free graphing calculator'},{name:'Wolfram Alpha',url:'https://www.wolframalpha.com',desc:'Step-by-step math problem solver'},{name:"Paul's Online Math Notes",url:'https://tutorial.math.lamar.edu',desc:'Free notes for Calculus, Algebra, Diff Eq'},{name:'3Blue1Brown',url:'https://www.youtube.com/@3blue1brown',desc:'Visual explanations of deep math concepts'},{name:'GeoGebra',url:'https://www.geogebra.org',desc:'Interactive geometry, algebra, and statistics'},{name:'MIT OpenCourseWare',url:'https://ocw.mit.edu/search/?d=Mathematics',desc:'Free MIT lecture notes and problem sets'}]},
+  {id:'physics',icon:'⚛️',color:'#ff6b9d',name:'Physics',desc:'Mechanics, electromagnetism, quantum, and relativity.',resources:[{name:'HyperPhysics',url:'http://hyperphysics.phy-astr.gsu.edu/hbase/hph.html',desc:'Comprehensive physics concept maps'},{name:'Khan Academy Physics',url:'https://khanacademy.org/science/physics',desc:'AP Physics and introductory college physics'},{name:'Feynman Lectures',url:'https://www.feynmanlectures.caltech.edu',desc:'Complete Feynman Lectures — free online'},{name:'PhET Simulations',url:'https://phet.colorado.edu',desc:'Interactive physics simulations'},{name:'The Physics Classroom',url:'https://www.physicsclassroom.com',desc:'Tutorials and practice problems'},{name:'Walter Lewin Lectures',url:'https://www.youtube.com/@lecturesbywalterlewin.they9259',desc:'Famous MIT physics lecture recordings'}]},
+  {id:'chemistry',icon:'🧪',color:'#ffce5c',name:'Chemistry',desc:'Organic, inorganic, physical chemistry, and lab skills.',resources:[{name:'Khan Academy Chemistry',url:'https://khanacademy.org/science/chemistry',desc:'General and AP Chemistry courses'},{name:'Chemguide',url:'https://www.chemguide.co.uk',desc:'A-Level chemistry explanations'},{name:'ChemLibreTexts',url:'https://chem.libretexts.org',desc:'Free open-source chemistry textbooks'},{name:'Tyler DeWitt',url:'https://www.youtube.com/@tylerdewitt',desc:'Fun, clear chemistry explanations'},{name:'PTable.com',url:'https://ptable.com',desc:'Interactive periodic table'},{name:'Organic Chemistry Portal',url:'https://www.organic-chemistry.org',desc:'Named reactions and mechanisms'}]},
+  {id:'biology',icon:'🧬',color:'#4ade80',name:'Biology',desc:'Cell biology, genetics, ecology, evolution, and anatomy.',resources:[{name:'Khan Academy Biology',url:'https://khanacademy.org/science/biology',desc:'Full AP Biology curriculum'},{name:'HHMI BioInteractive',url:'https://www.biointeractive.org',desc:'Free videos from leading researchers'},{name:'Bozeman Science',url:'https://www.youtube.com/@bozemanscience',desc:'AP Biology video lessons'},{name:'Visible Body',url:'https://www.visiblebody.com',desc:'3D interactive human anatomy models'},{name:'CrashCourse Biology',url:'https://www.youtube.com/playlist?list=PL3EED4C1D684D3ADF',desc:'Fast-paced biology video series'}]},
+  {id:'english',icon:'📖',color:'#a78bfa',name:'English & Literature',desc:'Reading, writing, grammar, analysis, and literary theory.',resources:[{name:'Project Gutenberg',url:'https://www.gutenberg.org',desc:'60,000+ free classic ebooks'},{name:'SparkNotes',url:'https://www.sparknotes.com',desc:'Study guides and literary analysis'},{name:'Purdue OWL',url:'https://owl.purdue.edu',desc:'Best free writing and grammar reference'},{name:'Grammarly',url:'https://www.grammarly.com',desc:'AI writing assistant'},{name:'LitCharts',url:'https://www.litcharts.com',desc:'Detailed literary analysis and theme trackers'}]},
+  {id:'history',icon:'🏛️',color:'#ff6b9d',name:'History',desc:'World history, ancient civilizations, and modern events.',resources:[{name:'Khan Academy History',url:'https://khanacademy.org/humanities/world-history',desc:'World and US history courses'},{name:'Crash Course History',url:'https://www.youtube.com/@crashcourse',desc:'World history video series'},{name:'History.com',url:'https://www.history.com',desc:'Articles, documentaries, and timelines'},{name:'Internet History Sourcebooks',url:'https://sourcebooks.fordham.edu',desc:'Primary sources for all history periods'},{name:'OurWorldInData',url:'https://ourworldindata.org',desc:'Data-driven historical trends'}]},
+  {id:'geography',icon:'🌍',color:'#7b93ff',name:'Geography',desc:'Human geography, physical geography, and geopolitics.',resources:[{name:'Seterra',url:'https://www.seterra.com',desc:'Free geography quizzes'},{name:'GeoGuessr',url:'https://www.geoguessr.com',desc:'Gamified world geography exploration'},{name:'CIA World Factbook',url:'https://www.cia.gov/the-world-factbook/',desc:'Country profiles and statistics'},{name:'Geography Now',url:'https://www.youtube.com/@GeographyNow',desc:'Country-by-country deep dives'},{name:'UN Data',url:'https://data.un.org',desc:'Global statistics by country'}]},
+  {id:'cs',icon:'💻',color:'#64ffda',name:'Computer Science',desc:'Programming, algorithms, data structures, and systems.',resources:[{name:'CS50 Harvard',url:'https://cs50.harvard.edu',desc:"World's most popular intro to CS course"},{name:'freeCodeCamp',url:'https://www.freecodecamp.org',desc:'Full web development curriculum, free'},{name:'The Odin Project',url:'https://www.theodinproject.com',desc:'Open-source full-stack curriculum'},{name:'LeetCode',url:'https://leetcode.com',desc:'Algorithm and data structures practice'},{name:'Visualgo',url:'https://visualgo.net',desc:'Visual animations of algorithms'}]},
+  {id:'economics',icon:'📈',color:'#ffce5c',name:'Economics',desc:'Micro, macro, behavioural economics, and finance.',resources:[{name:'Khan Academy Economics',url:'https://khanacademy.org/economics-finance-domain',desc:'Micro, macro, and AP Economics'},{name:'Marginal Revolution Uni',url:'https://mru.org',desc:'Free economics courses'},{name:'Investopedia',url:'https://www.investopedia.com',desc:'Clear financial term explanations'},{name:'EconLib',url:'https://www.econlib.org',desc:'Free economics encyclopedia'},{name:'FRED Economic Data',url:'https://fred.stlouisfed.org',desc:'Real economic data from the Federal Reserve'}]},
+  {id:'psychology',icon:'🧠',color:'#a78bfa',name:'Psychology',desc:'Cognitive, developmental, social, and clinical psychology.',resources:[{name:'Khan Academy Psychology',url:'https://khanacademy.org/social-sciences/ap-psychology',desc:'AP Psychology full curriculum'},{name:'Simply Psychology',url:'https://www.simplypsychology.org',desc:'Clear summaries of psychological theories'},{name:'Crash Course Psychology',url:'https://www.youtube.com/playlist?list=PL8dPuuaLjXtOPRKzVLY0jJY-uHOH9KVU6',desc:'YouTube psychology video series'},{name:'VeryWellMind',url:'https://www.verywellmind.com',desc:'Evidence-based psychology articles'}]},
+  {id:'languages',icon:'🗣️',color:'#ff6b9d',name:'Languages',desc:'Spanish, French, Mandarin, German, Arabic, and more.',resources:[{name:'Duolingo',url:'https://www.duolingo.com',desc:'Gamified language learning — 40+ languages'},{name:'italki',url:'https://www.italki.com',desc:'Connect with native speaker tutors'},{name:'Language Reactor',url:'https://www.languagereactor.com',desc:'Learn from Netflix and YouTube'},{name:'Forvo',url:'https://forvo.com',desc:'Hear any word by native speakers'},{name:'LanguageTransfer',url:'https://www.languagetransfer.org',desc:'Free audio language courses'}]},
+  {id:'arts',icon:'🎨',color:'#f472b6',name:'Arts & Music',desc:'Visual arts, music theory, art history, and creative skills.',resources:[{name:'Smarthistory',url:'https://smarthistory.org',desc:'Free open art history textbook'},{name:'MusicTheory.net',url:'https://www.musictheory.net',desc:'Free interactive music theory lessons'},{name:'Khan Academy Art History',url:'https://khanacademy.org/humanities/art-history',desc:'Art history across all periods'},{name:'Google Arts & Culture',url:'https://artsandculture.google.com',desc:"Explore the world's museums"},{name:'Teoria Music Theory',url:'https://www.teoria.com',desc:'Music theory and ear training'}]},
+  {id:'philosophy',icon:'🤔',color:'#7b93ff',name:'Philosophy',desc:'Ethics, logic, epistemology, and political philosophy.',resources:[{name:'Stanford Encyclopedia',url:'https://plato.stanford.edu',desc:'Definitive academic philosophy reference'},{name:'1000-Word Philosophy',url:'https://1000wordphilosophy.com',desc:'Accessible philosophy in 1000 words each'},{name:'Internet Encyclopedia of Philosophy',url:'https://iep.utm.edu',desc:'Peer-reviewed philosophy articles'},{name:'Crash Course Philosophy',url:'https://www.youtube.com/playlist?list=PL8dPuuaLjXtNgK6MZucdYldNkMybYIHKR',desc:'Introduction to major philosophical ideas'}]},
+  {id:'statistics',icon:'📊',color:'#4ade80',name:'Statistics',desc:'Descriptive stats, probability, inference, and data analysis.',resources:[{name:'Khan Academy Statistics',url:'https://khanacademy.org/math/statistics-probability',desc:'Full statistics and probability course'},{name:'StatTrek',url:'https://stattrek.com',desc:'Statistics tutorials and calculators'},{name:'Seeing Theory',url:'https://seeing-theory.brown.edu',desc:'Visual introduction to probability'},{name:'StatQuest',url:'https://www.youtube.com/@statquest',desc:'Clear stats and ML video explanations'}]}
+];
+
+// ════════════════════════════════════════
+//   DATA — IN-APP LESSONS
+// ════════════════════════════════════════
+const LESSONS = {
+  math: {
+    name:'Mathematics', icon:'📐', color:'#64ffda',
+    modules:[
+      {
+        title:'Algebra Fundamentals',
+        lesson:`<h3>What is Algebra?</h3>
+<p>Algebra is the branch of mathematics dealing with symbols and the rules for manipulating those symbols. It allows us to solve for unknown values and describe relationships between quantities.</p>
+<div class="highlight">Key idea: A variable (like <em>x</em> or <em>y</em>) is just a placeholder for a number we don't know yet.</div>
+<h3>Solving Linear Equations</h3>
+<p>A linear equation has the form <strong>ax + b = c</strong>. To solve it, isolate the variable by performing the same operation on both sides.</p>
+<div class="formula">2x + 4 = 10 → 2x = 6 → x = 3</div>
+<div class="example"><strong>Example:</strong> Solve 3x − 5 = 16<br>Add 5 to both sides: 3x = 21<br>Divide by 3: x = 7</div>
+<h3>Order of Operations (PEMDAS/BODMAS)</h3>
+<ul>
+<li><strong>P</strong>arentheses / Brackets first</li>
+<li><strong>E</strong>xponents / Orders next</li>
+<li><strong>M</strong>ultiplication & <strong>D</strong>ivision (left to right)</li>
+<li><strong>A</strong>ddition & <strong>S</strong>ubtraction (left to right)</li>
+</ul>
+<div class="formula">3 + 2 × (4² − 1) = 3 + 2 × 15 = 3 + 30 = 33</div>`,
+        quiz:[
+          {q:'Solve: 5x − 10 = 20',opts:['x = 2','x = 4','x = 6','x = 8'],ans:2,explain:'Add 10 to both sides (5x = 30), then divide by 5. x = 6.'},
+          {q:'What does PEMDAS stand for first?',opts:['Plus','Parentheses','Polynomial','Power'],ans:1,explain:'PEMDAS: Parentheses, Exponents, Multiplication, Division, Addition, Subtraction.'},
+          {q:'Simplify: 2 + 3 × 4',opts:['20','14','24','10'],ans:1,explain:'Multiplication before addition: 3 × 4 = 12, then 2 + 12 = 14.'},
+          {q:'Solve: x/4 + 3 = 7',opts:['x=16','x=12','x=8','x=4'],ans:0,explain:'Subtract 3 from both sides: x/4 = 4. Multiply both sides by 4: x = 16.'}
+        ],
+        fitb:[
+          {before:'In the equation 3x + 6 = 15, the first step is to subtract ',blank:'6',after:' from both sides.'},
+          {before:'The acronym PEMDAS stands for Parentheses, Exponents, Multiplication, Division, Addition, and ',blank:'Subtraction',after:'.'},
+          {before:'If 2x = 14, then x = ',blank:'7',after:'.'}
+        ],
+        match:{left:['PEMDAS','Linear equation','Variable','Coefficient'],right:['Order of operations','ax + b = c','Unknown value (x)','Number multiplying a variable']}
+      },
+      {
+        title:'Geometry Basics',
+        lesson:`<h3>Shapes and Angles</h3>
+<p>Geometry studies shapes, sizes, and the properties of space. Understanding basic geometry is essential for architecture, engineering, art, and everyday problem-solving.</p>
+<h3>Key Angle Types</h3>
+<ul>
+<li><strong>Acute angle:</strong> Less than 90°</li>
+<li><strong>Right angle:</strong> Exactly 90°</li>
+<li><strong>Obtuse angle:</strong> Between 90° and 180°</li>
+<li><strong>Straight angle:</strong> Exactly 180°</li>
+</ul>
+<h3>Area and Perimeter Formulas</h3>
+<div class="formula">Rectangle: Area = length × width | Perimeter = 2(l + w)</div>
+<div class="formula">Triangle: Area = ½ × base × height</div>
+<div class="formula">Circle: Area = πr² | Circumference = 2πr</div>
+<div class="example"><strong>Example:</strong> Find the area of a triangle with base 8 cm and height 5 cm.<br>Area = ½ × 8 × 5 = <strong>20 cm²</strong></div>
+<h3>The Pythagorean Theorem</h3>
+<p>In any right-angled triangle: a² + b² = c² where c is the hypotenuse (the longest side, opposite the right angle).</p>
+<div class="formula">a² + b² = c²</div>`,
+        quiz:[
+          {q:'What is the area of a rectangle 6m × 4m?',opts:['10 m²','20 m²','24 m²','48 m²'],ans:2,explain:'Area = length × width = 6 × 4 = 24 m².'},
+          {q:'An angle of 135° is called:',opts:['Acute','Right','Obtuse','Reflex'],ans:2,explain:'An obtuse angle is between 90° and 180°. 135° fits this range.'},
+          {q:'In a right triangle, sides are 3 and 4. What is the hypotenuse?',opts:['5','6','7','8'],ans:0,explain:'Pythagoras: 3² + 4² = 9 + 16 = 25. √25 = 5.'},
+          {q:'The circumference formula for a circle is:',opts:['πr²','2πr','πd²','2r'],ans:1,explain:'Circumference = 2πr (where r is the radius).'}
+        ],
+        fitb:[
+          {before:'The Pythagorean theorem states that a² + b² = ',blank:'c²',after:' in a right triangle.'},
+          {before:'The area of a circle with radius r is ',blank:'πr²',after:'.'},
+          {before:'An angle of exactly 90° is called a ',blank:'right',after:' angle.'}
+        ],
+        match:{left:['Hypotenuse','Perimeter','Acute angle','π (pi)'],right:['Longest side in right triangle','Total distance around a shape','Less than 90°','≈ 3.14159']}
+      }
+    ]
+  },
+  physics: {
+    name:'Physics', icon:'⚛️', color:'#ff6b9d',
+    modules:[
+      {
+        title:"Newton's Laws of Motion",
+        lesson:`<h3>The Three Laws</h3>
+<p>Isaac Newton published his three laws of motion in 1687. They are the foundation of classical mechanics and describe how objects move under the influence of forces.</p>
+<div class="highlight"><strong>First Law (Inertia):</strong> An object at rest stays at rest, and an object in motion stays in motion with the same speed and direction, unless acted upon by an unbalanced force.</div>
+<div class="highlight"><strong>Second Law (F = ma):</strong> The acceleration of an object is directly proportional to the net force acting on it and inversely proportional to its mass.</div>
+<div class="highlight"><strong>Third Law (Action-Reaction):</strong> For every action, there is an equal and opposite reaction.</div>
+<h3>The Formula: F = ma</h3>
+<div class="formula">Force (N) = Mass (kg) × Acceleration (m/s²)</div>
+<div class="example"><strong>Example:</strong> A 5 kg object accelerates at 3 m/s². What force is applied?<br>F = 5 × 3 = <strong>15 Newtons</strong></div>
+<h3>Real-World Applications</h3>
+<ul>
+<li>Seatbelts use the First Law — your body keeps moving forward when a car stops suddenly.</li>
+<li>Rockets use the Third Law — exhaust gases push down, rocket pushes up.</li>
+<li>A heavier car needs more force to accelerate (Second Law).</li>
+</ul>`,
+        quiz:[
+          {q:"Newton's Second Law states that F equals:",opts:['m/a','m + a','ma','m²a'],ans:2,explain:'F = ma: Force equals mass times acceleration.'},
+          {q:'Which law explains why we wear seatbelts?',opts:['First Law','Second Law','Third Law','Law of Gravity'],ans:0,explain:'The First Law (inertia) — your body continues moving forward when the car stops suddenly.'},
+          {q:'A 10 kg object has a 50 N force applied. What is its acceleration?',opts:['5 m/s²','10 m/s²','500 m/s²','0.2 m/s²'],ans:0,explain:'a = F/m = 50/10 = 5 m/s².'},
+          {q:'Rockets work because of which law?',opts:['First Law','Second Law','Third Law','Law of Thermodynamics'],ans:2,explain:"Third Law: The rocket pushes exhaust gases down; gases push the rocket up — equal and opposite reactions."}
+        ],
+        fitb:[
+          {before:"Newton's First Law is also called the law of ",blank:'Inertia',after:'.'},
+          {before:'Force = Mass × ',blank:'Acceleration',after:'. This is the Second Law.'},
+          {before:"For every action there is an equal and opposite ",blank:'reaction',after:" (Newton's Third Law)."}
+        ],
+        match:{left:["Newton's 1st Law","Newton's 2nd Law","Newton's 3rd Law",'Unit of Force'],right:['Inertia — objects resist changes in motion','F = ma','Action and reaction are equal and opposite','Newton (N)']}
+      },
+      {
+        title:'Energy and Work',
+        lesson:`<h3>What is Energy?</h3>
+<p>Energy is the capacity to do work. It exists in many forms — kinetic, potential, thermal, electrical, chemical, and more. Energy cannot be created or destroyed, only transferred or converted (Law of Conservation of Energy).</p>
+<h3>Kinetic and Potential Energy</h3>
+<div class="formula">Kinetic Energy: KE = ½mv²</div>
+<div class="formula">Gravitational Potential Energy: PE = mgh</div>
+<div class="example"><strong>Example:</strong> A 2 kg ball moving at 4 m/s has:<br>KE = ½ × 2 × 4² = ½ × 2 × 16 = <strong>16 Joules</strong></div>
+<h3>Work Done</h3>
+<div class="formula">Work (J) = Force (N) × Distance (m) × cos(θ)</div>
+<p>Work is done only when a force causes displacement in the direction of the force.</p>
+<div class="highlight">If you push a wall and it doesn't move, no work is done — even though you feel tired!</div>`,
+        quiz:[
+          {q:'What is the SI unit of energy?',opts:['Newton','Watt','Joule','Pascal'],ans:2,explain:'The Joule (J) is the SI unit of energy and work.'},
+          {q:'A 4 kg ball travels at 2 m/s. What is its KE?',opts:['4 J','8 J','16 J','2 J'],ans:1,explain:'KE = ½mv² = ½ × 4 × 4 = 8 J.'},
+          {q:'Potential energy stored due to height is called:',opts:['Kinetic','Chemical','Gravitational','Elastic'],ans:2,explain:'Gravitational Potential Energy = mgh.'},
+          {q:'What must happen for work to be done?',opts:['Force applied','Object must move','Both force and displacement','Temperature must rise'],ans:2,explain:'Work requires a force that causes displacement. W = Fd.'}
+        ],
+        fitb:[
+          {before:'The formula for kinetic energy is KE = ½ × m × ',blank:'v²',after:'.'},
+          {before:'Gravitational potential energy equals mass × g × ',blank:'height',after:'.'},
+          {before:'Energy cannot be created or destroyed — this is the Law of ',blank:'Conservation',after:' of Energy.'}
+        ],
+        match:{left:['Kinetic Energy','Potential Energy','Work','Joule'],right:['Energy of motion','Stored energy','Force × Distance','SI unit of energy']}
+      }
+    ]
+  },
+  chemistry: {
+    name:'Chemistry', icon:'🧪', color:'#ffce5c',
+    modules:[
+      {
+        title:'Atoms, Elements & the Periodic Table',
+        lesson:`<h3>What is an Atom?</h3>
+<p>An atom is the smallest unit of an element that retains the chemical properties of that element. Atoms are made of three types of subatomic particles:</p>
+<ul>
+<li><strong>Protons</strong> — positively charged, in the nucleus</li>
+<li><strong>Neutrons</strong> — no charge, in the nucleus</li>
+<li><strong>Electrons</strong> — negatively charged, orbit the nucleus in shells</li>
+</ul>
+<div class="highlight">The number of protons = the atomic number. This uniquely identifies an element.</div>
+<h3>The Periodic Table</h3>
+<p>The periodic table organises all 118 known elements by increasing atomic number. Elements in the same column (group) share similar chemical properties because they have the same number of outer electrons.</p>
+<div class="formula">Periods = horizontal rows | Groups = vertical columns</div>
+<div class="example"><strong>Example:</strong> Carbon (C) has atomic number 6 — it has 6 protons. It sits in Period 2, Group 14.</div>
+<h3>Metals, Non-Metals, and Metalloids</h3>
+<p>The periodic table is broadly divided into metals (left/centre), non-metals (top right), and metalloids/semiconductors (along the diagonal boundary).</p>`,
+        quiz:[
+          {q:'Which particle determines what element an atom is?',opts:['Neutron','Electron','Proton','Photon'],ans:2,explain:'The number of protons (atomic number) uniquely defines each element.'},
+          {q:'Where are protons and neutrons found?',opts:['Electron shells','The nucleus','Outer orbitals','Everywhere'],ans:1,explain:'Protons and neutrons are both located in the nucleus of an atom.'},
+          {q:'Elements in the same GROUP of the periodic table have:',opts:['Same mass','Same number of protons','Same number of outer electrons','Same period'],ans:2,explain:'Elements in the same group have the same number of valence (outer) electrons, giving them similar properties.'},
+          {q:'Carbon has atomic number 6. How many protons does it have?',opts:['3','6','12','8'],ans:1,explain:'Atomic number = number of protons. Carbon has 6 protons.'}
+        ],
+        fitb:[
+          {before:'The number of ',blank:'protons',after:' in an atom is called the atomic number.'},
+          {before:'Electrons are found in shells that ',blank:'orbit',after:' the nucleus.'},
+          {before:'Elements in the same vertical column of the periodic table are called a ',blank:'group',after:'.'}
+        ],
+        match:{left:['Proton','Neutron','Electron','Atomic Number'],right:['Positive charge in nucleus','No charge in nucleus','Negative charge in shells','Number of protons']}
+      },
+      {
+        title:'Chemical Reactions & Equations',
+        lesson:`<h3>What is a Chemical Reaction?</h3>
+<p>A chemical reaction is a process where reactants are converted into products with different chemical properties. Bonds between atoms are broken and new ones are formed.</p>
+<div class="highlight">Signs of a chemical reaction: colour change, gas production, precipitate forming, temperature change, light produced.</div>
+<h3>Writing Chemical Equations</h3>
+<p>A chemical equation uses chemical formulas and symbols to represent a reaction:</p>
+<div class="formula">Reactants → Products</div>
+<div class="formula">2H₂ + O₂ → 2H₂O (Hydrogen + Oxygen → Water)</div>
+<h3>Balancing Equations</h3>
+<p>The Law of Conservation of Mass states that matter is neither created nor destroyed. So the number of each type of atom must be equal on both sides of the equation.</p>
+<div class="example"><strong>Unbalanced:</strong> H₂ + O₂ → H₂O<br><strong>Balanced:</strong> 2H₂ + O₂ → 2H₂O<br>Left: 4H, 2O → Right: 4H, 2O ✓</div>
+<h3>Types of Reactions</h3>
+<ul>
+<li><strong>Synthesis:</strong> A + B → AB</li>
+<li><strong>Decomposition:</strong> AB → A + B</li>
+<li><strong>Combustion:</strong> Fuel + O₂ → CO₂ + H₂O</li>
+<li><strong>Neutralisation:</strong> Acid + Base → Salt + Water</li>
+</ul>`,
+        quiz:[
+          {q:'What law requires chemical equations to be balanced?',opts:['Law of Gravity','Law of Conservation of Mass','Periodic Law','Ideal Gas Law'],ans:1,explain:'The Law of Conservation of Mass: atoms cannot be created or destroyed, so both sides must have equal numbers of each atom.'},
+          {q:'Which is a sign of a chemical reaction?',opts:['Ice melting','Salt dissolving','Gas bubbles forming','Water evaporating'],ans:2,explain:'Gas production is a sign of a chemical reaction. The others are physical changes.'},
+          {q:'In 2H₂ + O₂ → 2H₂O, how many hydrogen atoms are on the left?',opts:['2','4','1','6'],ans:1,explain:'2H₂ means 2 molecules of H₂, each with 2 hydrogen atoms = 4 hydrogen atoms total.'},
+          {q:'What type of reaction is: Acid + Base → Salt + Water?',opts:['Combustion','Synthesis','Neutralisation','Decomposition'],ans:2,explain:'Neutralisation: an acid and a base react to form a salt and water.'}
+        ],
+        fitb:[
+          {before:'In a chemical equation, reactants are written on the ',blank:'left',after:' side.'},
+          {before:'The Law of Conservation of ',blank:'Mass',after:' requires equations to be balanced.'},
+          {before:'Combustion reactions always involve a fuel reacting with ',blank:'oxygen',after:'.'}
+        ],
+        match:{left:['Synthesis','Decomposition','Combustion','Neutralisation'],right:['A + B → AB','AB → A + B','Fuel + O₂ → CO₂ + H₂O','Acid + Base → Salt + Water']}
+      }
+    ]
+  },
+  biology: {
+    name:'Biology', icon:'🧬', color:'#4ade80',
+    modules:[
+      {
+        title:'Cell Structure & Function',
+        lesson:`<h3>The Cell — Building Block of Life</h3>
+<p>All living things are made of cells. Cells are the smallest unit of life that can carry out all basic life processes. There are two main types:</p>
+<ul>
+<li><strong>Prokaryotic cells</strong> — no membrane-bound nucleus (bacteria, archaea)</li>
+<li><strong>Eukaryotic cells</strong> — have a nucleus and organelles (animals, plants, fungi)</li>
+</ul>
+<h3>Key Organelles</h3>
+<ul>
+<li><strong>Nucleus</strong> — "control centre"; contains DNA and controls cell activities</li>
+<li><strong>Mitochondria</strong> — "powerhouse of the cell"; produces ATP energy via respiration</li>
+<li><strong>Ribosome</strong> — site of protein synthesis</li>
+<li><strong>Cell membrane</strong> — selectively permeable barrier controlling what enters and exits</li>
+<li><strong>Endoplasmic reticulum (ER)</strong> — transport network; rough ER has ribosomes for protein synthesis; smooth ER involved in lipid synthesis</li>
+<li><strong>Golgi apparatus</strong> — packages and ships proteins out of the cell</li>
+</ul>
+<div class="highlight">Plant cells ALSO have: cell wall, chloroplasts (for photosynthesis), and a large central vacuole.</div>`,
+        quiz:[
+          {q:'Which organelle is called the "powerhouse of the cell"?',opts:['Nucleus','Ribosome','Mitochondria','Golgi apparatus'],ans:2,explain:'Mitochondria produce ATP through cellular respiration — the cell\'s energy currency.'},
+          {q:'What type of cell lacks a membrane-bound nucleus?',opts:['Animal cell','Plant cell','Prokaryotic cell','Eukaryotic cell'],ans:2,explain:'Prokaryotic cells (like bacteria) do not have a membrane-bound nucleus.'},
+          {q:'Where does protein synthesis occur?',opts:['Nucleus','Ribosome','Cell wall','Vacuole'],ans:1,explain:'Ribosomes are the site of protein synthesis — they translate mRNA into protein.'},
+          {q:'Which structure is found in plant cells but NOT animal cells?',opts:['Mitochondria','Ribosome','Cell wall','Cell membrane'],ans:2,explain:'Cell walls (made of cellulose) are found in plant cells, not animal cells.'}
+        ],
+        fitb:[
+          {before:'The ',blank:'nucleus',after:' is the control centre of the cell and contains DNA.'},
+          {before:'Mitochondria produce energy in the form of ',blank:'ATP',after:'.'},
+          {before:'Plant cells have ',blank:'chloroplasts',after:' for photosynthesis, which animal cells lack.'}
+        ],
+        match:{left:['Mitochondria','Ribosome','Nucleus','Golgi Apparatus'],right:['Produces ATP (energy)','Site of protein synthesis','Contains DNA and controls cell','Packages and ships proteins']}
+      },
+      {
+        title:'Genetics & DNA',
+        lesson:`<h3>What is DNA?</h3>
+<p>DNA (deoxyribonucleic acid) is the molecule that carries genetic information in all living organisms. It is shaped like a double helix — two strands wound around each other.</p>
+<div class="formula">DNA → RNA → Protein (Central Dogma of Biology)</div>
+<h3>Base Pairs</h3>
+<p>DNA is made of four nitrogenous bases that pair up in a specific way:</p>
+<ul>
+<li>Adenine (A) pairs with Thymine (T)</li>
+<li>Guanine (G) pairs with Cytosine (C)</li>
+</ul>
+<div class="highlight">Remember: A-T, G-C. "AT the GC" (AT the Golf Club!)</div>
+<h3>Genes and Heredity</h3>
+<p>A gene is a segment of DNA that codes for a specific protein. Humans have approximately 20,000–25,000 genes. Traits are inherited through alleles — different versions of a gene.</p>
+<div class="example"><strong>Dominant allele (B):</strong> Expressed when at least one copy is present.<br><strong>Recessive allele (b):</strong> Only expressed when two copies are present (bb).</div>`,
+        quiz:[
+          {q:'What does DNA stand for?',opts:['Deoxyribonucleic Acid','Dinitrogen Acid','Deoxyribose Nitrogen Atom','Double Nucleic Acid'],ans:0,explain:'DNA stands for Deoxyribonucleic Acid.'},
+          {q:'Adenine (A) pairs with which base in DNA?',opts:['Guanine','Cytosine','Thymine','Uracil'],ans:2,explain:'In DNA: A pairs with T, and G pairs with C.'},
+          {q:'A recessive trait is expressed when:',opts:['One dominant allele is present','Two recessive alleles are present','Any allele is present','Three alleles are present'],ans:1,explain:'Recessive traits are only expressed in the homozygous recessive state (bb).'},
+          {q:'What is the Central Dogma of biology?',opts:['Cell → Organism → Species','DNA → RNA → Protein','Protein → RNA → DNA','Nucleus → Cytoplasm → Cell'],ans:1,explain:'The Central Dogma: DNA is transcribed into RNA, then RNA is translated into protein.'}
+        ],
+        fitb:[
+          {before:'DNA is shaped like a double ',blank:'helix',after:'.'},
+          {before:'In DNA, Guanine always pairs with ',blank:'Cytosine',after:'.'},
+          {before:'A segment of DNA that codes for a protein is called a ',blank:'gene',after:'.'}
+        ],
+        match:{left:['Adenine','Guanine','Dominant allele','Recessive allele'],right:['Pairs with Thymine','Pairs with Cytosine','Expressed with one copy (B)','Only expressed with two copies (bb)']}
+      }
+    ]
+  },
+  english: {
+    name:'English', icon:'📖', color:'#a78bfa',
+    modules:[
+      {
+        title:'Grammar: Parts of Speech',
+        lesson:`<h3>The 8 Parts of Speech</h3>
+<p>Every word in English can be categorised as one of eight parts of speech, based on its function in a sentence.</p>
+<ul>
+<li><strong>Noun</strong> — person, place, thing, or idea (dog, London, happiness)</li>
+<li><strong>Verb</strong> — action or state of being (run, is, think)</li>
+<li><strong>Adjective</strong> — describes a noun (tall, beautiful, three)</li>
+<li><strong>Adverb</strong> — modifies a verb, adjective, or other adverb (quickly, very, often)</li>
+<li><strong>Pronoun</strong> — replaces a noun (he, she, it, they)</li>
+<li><strong>Preposition</strong> — shows relationship (in, on, under, between)</li>
+<li><strong>Conjunction</strong> — joins words or clauses (and, but, because, although)</li>
+<li><strong>Interjection</strong> — expresses emotion (wow, oh, oops)</li>
+</ul>
+<div class="example"><strong>Example sentence:</strong> "The quick fox jumped gracefully over the lazy dog."<br>The → adjective | quick → adjective | fox → noun | jumped → verb | gracefully → adverb | over → preposition | lazy → adjective | dog → noun</div>`,
+        quiz:[
+          {q:'What part of speech is "beautiful" in "a beautiful sunset"?',opts:['Noun','Verb','Adjective','Adverb'],ans:2,explain:'"Beautiful" describes the noun "sunset", so it is an adjective.'},
+          {q:'Which word is an adverb in "she ran quickly"?',opts:['she','ran','quickly','(none)'],ans:2,explain:'"Quickly" modifies the verb "ran", so it is an adverb.'},
+          {q:'What part of speech is "because" in "I stayed because it rained"?',opts:['Preposition','Conjunction','Pronoun','Noun'],ans:1,explain:'"Because" joins two clauses, making it a conjunction (specifically a subordinating conjunction).'},
+          {q:'"Wow, that was incredible!" — what part of speech is "Wow"?',opts:['Noun','Adjective','Adverb','Interjection'],ans:3,explain:'"Wow" expresses emotion and has no grammatical function in the sentence — it is an interjection.'}
+        ],
+        fitb:[
+          {before:'A word that describes a noun is called an ',blank:'adjective',after:'.'},
+          {before:'A word that replaces a noun (like "he" or "they") is called a ',blank:'pronoun',after:'.'},
+          {before:'"And", "but", and "because" are all examples of ',blank:'conjunctions',after:'.'}
+        ],
+        match:{left:['Noun','Verb','Adverb','Preposition'],right:['Person, place or thing','Action or state','Modifies verbs/adjectives','Shows relationship (in, on)']}
+      },
+      {
+        title:'Essay Writing Structure',
+        lesson:`<h3>The Five-Paragraph Essay</h3>
+<p>A well-structured essay clearly presents an argument with evidence. The five-paragraph format is a foundational structure used in schools worldwide.</p>
+<h3>Introduction Paragraph</h3>
+<ul>
+<li><strong>Hook:</strong> An engaging opening (question, quote, surprising fact)</li>
+<li><strong>Background:</strong> Brief context for your topic</li>
+<li><strong>Thesis statement:</strong> Your main argument in one clear sentence</li>
+</ul>
+<h3>Body Paragraphs (×3)</h3>
+<ul>
+<li><strong>Topic sentence:</strong> One point that supports your thesis</li>
+<li><strong>Evidence:</strong> Quote, statistic, or example</li>
+<li><strong>Analysis:</strong> Explain HOW the evidence supports your point</li>
+<li><strong>Link:</strong> Connect back to your thesis</li>
+</ul>
+<div class="highlight">PEEL structure: Point → Evidence → Explain → Link back</div>
+<h3>Conclusion Paragraph</h3>
+<ul>
+<li>Restate the thesis (in different words)</li>
+<li>Summarise your three main points</li>
+<li>Closing thought — broader significance or call to action</li>
+</ul>`,
+        quiz:[
+          {q:'What is the purpose of a thesis statement?',opts:['To introduce the topic','To state your main argument','To summarise each paragraph','To provide a hook'],ans:1,explain:'The thesis statement clearly states the main argument or position of the essay.'},
+          {q:'What does PEEL stand for?',opts:['Point Evidence Explain Link','Plan Edit Evaluate Learn','Paragraph Essay Edit Logic','Proof Example Explain Literal'],ans:0,explain:'PEEL: Point, Evidence, Explain, Link — a structure for body paragraphs.'},
+          {q:'Where does the thesis statement go?',opts:['Start of body paragraph 1','End of the conclusion','End of the introduction','Start of the conclusion'],ans:2,explain:'The thesis statement is typically placed at the end of the introduction paragraph.'},
+          {q:'What should a conclusion NOT do?',opts:['Restate the thesis','Summarise main points','Introduce new arguments','End with a closing thought'],ans:2,explain:'A conclusion should never introduce new arguments — only summarise and close what was already argued.'}
+        ],
+        fitb:[
+          {before:'The opening sentence of an essay designed to engage the reader is called a ',blank:'hook',after:'.'},
+          {before:'Each body paragraph should begin with a ',blank:'topic sentence',after:' that supports the thesis.'},
+          {before:'The PEEL structure stands for Point, Evidence, Explain, and ',blank:'Link',after:'.'}
+        ],
+        match:{left:['Hook','Thesis','Topic sentence','Conclusion'],right:['Engaging opening of essay','Main argument of the whole essay','Opening sentence of a body paragraph','Restates thesis and summarises essay']}
+      }
+    ]
+  },
+  history: {
+    name:'History', icon:'🏛️', color:'#ff6b9d',
+    modules:[
+      {
+        title:'World War II — Causes & Key Events',
+        lesson:`<h3>Background: Europe After WWI</h3>
+<p>The Treaty of Versailles (1919) ended World War I but left Germany humiliated — facing massive reparations, territorial losses, and military restrictions. This created economic hardship and political instability that Hitler exploited to rise to power.</p>
+<h3>Key Causes of WWII</h3>
+<ul>
+<li><strong>Rise of fascism</strong> — Hitler in Germany, Mussolini in Italy, militarism in Japan</li>
+<li><strong>Appeasement</strong> — Britain and France repeatedly conceded to Hitler's demands hoping to avoid war</li>
+<li><strong>German expansion</strong> — Austria (1938), Czechoslovakia (1938–39), Poland (1939)</li>
+<li><strong>Failure of the League of Nations</strong> — no enforcement mechanism</li>
+</ul>
+<div class="highlight">The war officially began on 1 September 1939, when Germany invaded Poland. Britain and France declared war on Germany two days later.</div>
+<h3>Major Turning Points</h3>
+<ul>
+<li><strong>1940:</strong> Fall of France; Battle of Britain</li>
+<li><strong>1941:</strong> Germany invades USSR (Operation Barbarossa); Japan attacks Pearl Harbor; USA enters the war</li>
+<li><strong>1942–43:</strong> Battle of Stalingrad — major German defeat</li>
+<li><strong>1944:</strong> D-Day — Allied invasion of Normandy (6 June)</li>
+<li><strong>1945:</strong> Germany surrenders (VE Day, May 8); Japan surrenders after atomic bombs (VJ Day, August 15)</li>
+</ul>`,
+        quiz:[
+          {q:'When did Germany invade Poland, starting WWII?',opts:['1 September 1939','3 September 1939','1 September 1940','1938'],ans:0,explain:'Germany invaded Poland on 1 September 1939. Britain and France declared war on Germany on 3 September.'},
+          {q:'What was Operation Barbarossa?',opts:["Germany's invasion of France","Germany's invasion of the Soviet Union",'D-Day Allied invasion','The bombing of Pearl Harbor'],ans:1,explain:"Operation Barbarossa (June 1941) was Nazi Germany's invasion of the Soviet Union — the largest military operation in history."},
+          {q:'What Allied operation began on 6 June 1944?',opts:['Operation Barbarossa','Pearl Harbor','D-Day (Normandy invasion)','Battle of Britain'],ans:2,explain:'D-Day (Operation Overlord) on 6 June 1944 was the Allied amphibious invasion of Normandy, France — a major turning point.'},
+          {q:'The Treaty of Versailles that ended WWI was signed in what year?',opts:['1918','1919','1920','1921'],ans:1,explain:'The Treaty of Versailles was signed in 1919, officially ending World War I and imposing harsh conditions on Germany.'}
+        ],
+        fitb:[
+          {before:'WWII began when Germany invaded ',blank:'Poland',after:' in September 1939.'},
+          {before:'The Allied invasion of Normandy on 6 June 1944 is known as ',blank:'D-Day',after:'.'},
+          {before:'The policy of making concessions to Hitler to avoid conflict was called ',blank:'appeasement',after:'.'}
+        ],
+        match:{left:['1939','1941','1944','1945'],right:['WWII begins — Germany invades Poland','USA enters war; Germany invades USSR','D-Day — Allied invasion of Normandy','Germany and Japan surrender']}
+      }
+    ]
+  },
+  cs: {
+    name:'Computer Science', icon:'💻', color:'#64ffda',
+    modules:[
+      {
+        title:'Programming Fundamentals',
+        lesson:`<h3>What is Programming?</h3>
+<p>Programming is the process of giving a computer a set of instructions to solve a problem. A program is written in a programming language (like Python, JavaScript, or Java) that humans can read and computers can execute.</p>
+<h3>Core Concepts</h3>
+<ul>
+<li><strong>Variables:</strong> Named containers for storing values — <code>age = 18</code></li>
+<li><strong>Data types:</strong> Integer, Float, String, Boolean</li>
+<li><strong>Conditionals:</strong> if/else statements — make decisions based on conditions</li>
+<li><strong>Loops:</strong> for/while — repeat code multiple times</li>
+<li><strong>Functions:</strong> Reusable blocks of code</li>
+</ul>
+<div class="formula">Variable → Store data | Loop → Repeat | Function → Reuse code</div>
+<h3>Python Example</h3>
+<div class="example"><strong>FizzBuzz:</strong><br>for i in range(1, 16):<br>&nbsp;&nbsp;&nbsp;&nbsp;if i % 3 == 0 and i % 5 == 0: print("FizzBuzz")<br>&nbsp;&nbsp;&nbsp;&nbsp;elif i % 3 == 0: print("Fizz")<br>&nbsp;&nbsp;&nbsp;&nbsp;elif i % 5 == 0: print("Buzz")<br>&nbsp;&nbsp;&nbsp;&nbsp;else: print(i)</div>
+<h3>Algorithms</h3>
+<p>An algorithm is a step-by-step procedure to solve a problem. Good algorithms are correct, efficient (fast), and easy to understand. Big-O notation describes how an algorithm's time scales with input size (O(1), O(n), O(n²), etc.)</p>`,
+        quiz:[
+          {q:'What is a variable in programming?',opts:['A loop that repeats','A named container for data','A type of function','A condition check'],ans:1,explain:'A variable is a named storage location that holds a value — like age = 18.'},
+          {q:'Which loop is best when you know exactly how many times to repeat?',opts:['while loop','if statement','for loop','function'],ans:2,explain:'A for loop is ideal when you know the number of iterations in advance.'},
+          {q:'What does a function do?',opts:['Stores data','Makes a decision','Repeats code','Encapsulates reusable code'],ans:3,explain:'Functions are reusable blocks of code you can call multiple times with different inputs.'},
+          {q:'What does O(n) mean in Big-O notation?',opts:['Constant time','Quadratic time','Linear time — grows proportionally with input','Logarithmic time'],ans:2,explain:'O(n) means linear time — if input doubles, the time taken roughly doubles too.'}
+        ],
+        fitb:[
+          {before:'In Python, you store a value with: name ',blank:'=',after:' "Alice" (assignment operator).'},
+          {before:'A ',blank:'function',after:' is a reusable block of code that performs a specific task.'},
+          {before:'Big-O notation describes an algorithm\'s time ',blank:'complexity',after:' as input size grows.'}
+        ],
+        match:{left:['Variable','for loop','Function','Boolean'],right:['Stores a named value','Loops a set number of times','Reusable block of code','True or False data type']}
+      },
+      {
+        title:'Data Structures',
+        lesson:`<h3>What are Data Structures?</h3>
+<p>Data structures are ways of organising and storing data so it can be accessed and modified efficiently. Choosing the right data structure can make the difference between a program that runs in milliseconds and one that takes hours.</p>
+<h3>Key Data Structures</h3>
+<ul>
+<li><strong>Array / List:</strong> Ordered collection; elements accessed by index. [1, 2, 3]</li>
+<li><strong>Stack:</strong> Last In, First Out (LIFO) — like a stack of plates</li>
+<li><strong>Queue:</strong> First In, First Out (FIFO) — like a queue at a shop</li>
+<li><strong>Dictionary / Hash Map:</strong> Key-value pairs — {"name": "Alice", "age": 18}</li>
+<li><strong>Tree:</strong> Hierarchical structure with a root node and child nodes</li>
+<li><strong>Graph:</strong> Nodes connected by edges — used in maps, networks, social graphs</li>
+</ul>
+<div class="highlight">A Binary Search Tree allows searching in O(log n) time — much faster than an unsorted list O(n).</div>
+<h3>Common Operations and Complexity</h3>
+<div class="formula">Array access: O(1) | Array search: O(n) | Binary Search: O(log n)</div>`,
+        quiz:[
+          {q:'What principle does a Stack follow?',opts:['FIFO','LIFO','FILO','Random access'],ans:1,explain:'Stacks use LIFO — Last In, First Out. The last item pushed is the first to be popped.'},
+          {q:'What data structure uses key-value pairs?',opts:['Array','Stack','Queue','Dictionary / Hash Map'],ans:3,explain:'A dictionary (or hash map) stores data as key-value pairs: {"name": "Alice"}.'},
+          {q:'Queues follow which ordering principle?',opts:['LIFO','FIFO','Binary','Random'],ans:1,explain:'Queues use FIFO — First In, First Out. Like waiting in a line.'},
+          {q:'What is the time complexity of accessing an element in an array by index?',opts:['O(n)','O(log n)','O(1)','O(n²)'],ans:2,explain:'Array access by index is O(1) — constant time, regardless of array size.'}
+        ],
+        fitb:[
+          {before:'A Stack follows the ',blank:'LIFO',after:' (Last In, First Out) principle.'},
+          {before:'A Queue follows the ',blank:'FIFO',after:' (First In, First Out) principle.'},
+          {before:'A Dictionary stores data in ',blank:'key-value',after:' pairs.'}
+        ],
+        match:{left:['Array','Stack','Queue','Dictionary'],right:['Index-based ordered list','LIFO — Last In, First Out','FIFO — First In, First Out','Key-value pairs']}
+      }
+    ]
+  },
+  economics: {
+    name:'Economics', icon:'📈', color:'#ffce5c',
+    modules:[
+      {
+        title:'Supply and Demand',
+        lesson:`<h3>The Foundation of Economics</h3>
+<p>Supply and demand is the core model of how markets work. It explains how prices are determined and how resources are allocated in a market economy.</p>
+<h3>Demand</h3>
+<p>Demand is the quantity of a good consumers are willing and able to buy at various prices. The Law of Demand states that as price falls, quantity demanded rises (inverse relationship).</p>
+<div class="highlight">Demand shifts when: income changes, prices of related goods change, tastes change, expectations change, or number of buyers changes.</div>
+<h3>Supply</h3>
+<p>Supply is the quantity producers are willing and able to sell at various prices. The Law of Supply states that as price rises, quantity supplied rises (direct relationship).</p>
+<h3>Equilibrium</h3>
+<p>Market equilibrium is the price at which quantity demanded equals quantity supplied — the market "clears". At equilibrium, there is no shortage or surplus.</p>
+<div class="formula">Equilibrium: Qd = Qs (Market clears — no surplus or shortage)</div>
+<div class="example"><strong>Example:</strong> When a new iPhone launches, high demand and limited supply create a shortage, pushing prices up until equilibrium is restored.</div>`,
+        quiz:[
+          {q:'The Law of Demand states that as price rises, demand:',opts:['Rises','Falls','Stays the same','Doubles'],ans:1,explain:'As price rises, consumers buy less — inverse relationship between price and quantity demanded.'},
+          {q:'Market equilibrium occurs when:',opts:['Supply exceeds demand','Demand exceeds supply','Quantity demanded equals quantity supplied','Price is at maximum'],ans:2,explain:'Equilibrium is where Qd = Qs — the market clears with no surplus or shortage.'},
+          {q:'Which would shift the demand curve RIGHT (increase demand)?',opts:['Price of the good falls','Consumer incomes rise','Price of the good rises','Consumer incomes fall'],ans:1,explain:'Rising incomes increase demand — people can afford more — shifting the demand curve right.'},
+          {q:'The Law of Supply states:',opts:['Higher price → less supplied','Higher price → more supplied','Price does not affect supply','Supply always equals demand'],ans:1,explain:'As price rises, it becomes more profitable to produce, so suppliers offer more — direct relationship.'}
+        ],
+        fitb:[
+          {before:'The Law of Demand: as price rises, quantity demanded ',blank:'falls',after:'.'},
+          {before:'At market equilibrium, quantity demanded ',blank:'equals',after:' quantity supplied.'},
+          {before:'When demand increases with no change in supply, the equilibrium price will ',blank:'rise',after:'.'}
+        ],
+        match:{left:['Law of Demand','Law of Supply','Equilibrium','Shortage'],right:['Price up → Quantity demanded down','Price up → Quantity supplied up','Qd = Qs — market clears','Qd > Qs — not enough supply']}
+      }
+    ]
+  },
+  psychology: {
+    name:'Psychology', icon:'🧠', color:'#a78bfa',
+    modules:[
+      {
+        title:"Memory & Learning",
+        lesson:`<h3>Types of Memory</h3>
+<p>Memory is the process by which information is encoded, stored, and retrieved. Psychologists identify several distinct memory systems:</p>
+<ul>
+<li><strong>Sensory memory:</strong> Brief snapshot of sensory input (< 1 second)</li>
+<li><strong>Short-term memory (STM):</strong> Limited capacity (≈7±2 items); duration ≈ 30 seconds without rehearsal</li>
+<li><strong>Long-term memory (LTM):</strong> Theoretically unlimited capacity and duration</li>
+</ul>
+<div class="highlight">George Miller (1956) found that STM can hold about 7 (±2) chunks of information at once.</div>
+<h3>Encoding Strategies</h3>
+<ul>
+<li><strong>Elaborative rehearsal:</strong> Connecting new information to existing knowledge (deep processing)</li>
+<li><strong>Maintenance rehearsal:</strong> Simply repeating information (surface processing — less effective)</li>
+<li><strong>Chunking:</strong> Grouping information into meaningful units (phone numbers: 07700-900-123)</li>
+<li><strong>Mnemonics:</strong> Memory aids (ROYGBIV for rainbow colours)</li>
+</ul>
+<h3>Forgetting</h3>
+<p>Ebbinghaus's Forgetting Curve shows that we forget roughly 50% of new information within an hour and up to 70% within a day — unless we review. This is exactly why spaced repetition works.</p>`,
+        quiz:[
+          {q:'How many items can short-term memory hold (Miller, 1956)?',opts:['3±1','7±2','12±3','20±5'],ans:1,explain:"George Miller's famous paper found STM capacity is approximately 7 plus or minus 2 chunks."},
+          {q:'Ebbinghaus\'s Forgetting Curve shows we forget roughly __% within 24 hours without review:',opts:['10%','30%','70%','99%'],ans:2,explain:"Ebbinghaus found we forget approximately 70% within a day without review — the basis for spaced repetition."},
+          {q:'Which type of rehearsal is more effective for long-term memory?',opts:['Maintenance rehearsal','Elaborative rehearsal','Rote repetition','Visual rehearsal'],ans:1,explain:'Elaborative rehearsal (connecting new info to existing knowledge) involves deep processing and leads to better LTM.'},
+          {q:'Chunking means:',opts:['Memorising one item at a time','Breaking information into smaller pieces','Grouping items into meaningful units','Repeating information aloud'],ans:2,explain:'Chunking groups information into meaningful units, increasing the effective capacity of STM.'}
+        ],
+        fitb:[
+          {before:'Short-term memory can hold about ',blank:'7',after:' (±2) items at once.'},
+          {before:"Ebbinghaus's ",blank:'Forgetting Curve',after:' shows how rapidly we lose memories without review.'},
+          {before:'Connecting new information to existing knowledge is called ',blank:'elaborative',after:' rehearsal.'}
+        ],
+        match:{left:['Sensory memory','Short-term memory','Long-term memory','Chunking'],right:['< 1 second snapshot','7±2 items, ~30 seconds','Unlimited capacity and duration','Grouping info into meaningful units']}
+      }
+    ]
+  }
+};
+
+// ════════════════════════════════════════
+//   DATA — GENERAL QUIZ
+// ════════════════════════════════════════
+const GEN_QUIZ=[
+  {q:'What does the Pomodoro Technique suggest as the ideal focus block length?',opts:['15 minutes','25 minutes','45 minutes','60 minutes'],ans:1},
+  {q:'Which study method reviews material at increasing intervals?',opts:['Active Recall','Mind Mapping','Spaced Repetition','Interleaving'],ans:2},
+  {q:'The Feynman Technique says explain concepts as if teaching whom?',opts:['A professor','A peer','A child','An expert'],ans:2},
+  {q:'What does SMART in SMART goals stand for (first word)?',opts:['Simple','Specific','Strategic','Structured'],ans:1},
+  {q:'Research shows handwriting notes leads to:',opts:['Faster note-taking','Better conceptual understanding','More notes overall','Identical outcomes to typing'],ans:1},
+  {q:'BDNF boosted by aerobic exercise promotes:',opts:['Better sleep','New brain cell growth','Faster typing','Higher test scores'],ans:1},
+  {q:'Interleaved practice means:',opts:['One subject for hours','Mixing subjects in one session','Only doing practice exams','Studying in silence'],ans:1},
+  {q:'Cornell Notes divides a page into how many sections?',opts:['Two','Three','Four','Five'],ans:1},
+  {q:'What dehydration level starts impairing cognitive performance?',opts:['5–10%','10–15%','1–2%','20%'],ans:2},
+  {q:'Growth mindset (Carol Dweck) holds that intelligence is:',opts:['Fixed at birth','Genetic','Developed through effort','Unmeasurable'],ans:2}
+];
+
+// ════════════════════════════════════════
+//   STATE
+// ════════════════════════════════════════
+let done=JSON.parse(localStorage.getItem('sb_done')||'[]');
+let goals=JSON.parse(localStorage.getItem('sb_goals')||'[]');
+let currentTip=0, currentSubj='math', currentLearn='math', currentModule=0;
+let cards=[], cardIdx=0, cardFront=true;
+let pomoTime=25*60, pomoRunning=false, pomoTimer=null, pomoLabel='Focus Session';
+let qIdx=0, qScore=0, qTotal=0, qLocked=false;
+const shuffledQ=[...GEN_QUIZ].sort(()=>Math.random()-.5);
+
+// In-app lesson state
+let iqAnswers=[], iqIdx=0, iqDone=false;
+let fitbAnswered=false;
+let matchLeft=null, matchPairs=[], matchMatched=[], matchScore=0;
+
+// ════════════════════════════════════════
+//   NAV
+// ════════════════════════════════════════
+function showPage(p){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.querySelectorAll('.npill').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pg-'+p).classList.add('on');
+  const map={home:0,learn:1,tips:2,subjects:3,tools:4};
+  if(map[p]!==undefined) document.querySelectorAll('.npill')[map[p]].classList.add('on');
+  document.getElementById('main').scrollTo(0,0);
+}
+
+// ════════════════════════════════════════
+//   INIT
+// ════════════════════════════════════════
+function init(){
+  buildSidebar(); buildHomeGrid(); buildLearnTabs();
+  buildSubjTabs(); showSubject('math');
+  showLearnSubject('math');
+  updateXP(); loadGoals(); renderQ();
+  updatePomoDisplay();
+}
+
+// ════════════════════════════════════════
+//   SIDEBAR
+// ════════════════════════════════════════
+function buildSidebar(){
+  document.getElementById('tip-sidebar').innerHTML=TIPS.map((t,i)=>`
+    <div class="sb-item ${done.includes(i)?'faded':''} ${currentTip===i?'on':''}" id="sbt${i}" onclick="openTip(${i})">
+      <span class="sb-num">${String(i+1).padStart(2,'0')}</span>
+      <span>${t.icon} ${t.title}</span>
+      ${done.includes(i)?'<span class="sb-ck">✓</span>':''}
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════
+//   HOME
+// ════════════════════════════════════════
+function buildHomeGrid(){
+  document.getElementById('home-grid').innerHTML=TIPS.map((t,i)=>`
+    <div class="hcard ${done.includes(i)?'is-done':''}" onclick="openTip(${i})" style="--hc:${t.color+'14'}">
+      <div class="hcard-icon">${t.icon}</div>
+      <div class="hcard-n">Tip ${String(i+1).padStart(2,'0')} · ${t.tag}</div>
+      <div class="hcard-title">${t.title}</div>
+      ${done.includes(i)?'<div class="hcard-done">✅</div>':''}
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════
+//   TIPS
+// ════════════════════════════════════════
+function openTip(i){
+  currentTip=i; const t=TIPS[i]; const isDone=done.includes(i);
+  document.getElementById('tip-view').innerHTML=`
+    <div class="tip-hero" style="--tc:${t.color+'18'}">
+      <div class="tip-num">Tip ${String(i+1).padStart(2,'0')} of 20 · ${t.tag}</div>
+      <div class="tip-title">${t.icon} ${t.title}</div>
+      <div class="tip-body">${t.body}</div>
+      <div class="tip-badge" style="color:${t.color};border-color:${t.color+'40'}">${t.tag}</div>
+    </div>
+    <div class="res-card">
+      <div class="res-head">📌 Best Online Resources</div>
+      ${t.resources.map(r=>`<a href="${r.url}" target="_blank" class="res-link">🔗 ${r.name}<span>${r.desc}</span></a>`).join('')}
+    </div>
+    <div class="mark-row">
+      <button class="btn ${isDone?'btn-b':'btn-a'}" onclick="toggleDone(${i})">${isDone?'✅ Done — Click to Undo':'Mark as Complete ✓'}</button>
+      <span style="font-family:var(--fm);font-size:.63rem;color:var(--mu);">${isDone?'Great work!':'Complete to track progress'}</span>
+    </div>`;
+  showPage('tips');
+  buildSidebar();
+}
+function toggleDone(i){
+  done.includes(i)?done=done.filter(x=>x!==i):done.push(i);
+  localStorage.setItem('sb_done',JSON.stringify(done));
+  buildSidebar(); buildHomeGrid(); updateXP(); openTip(i);
+}
+function updateXP(){
+  const n=done.length,pct=Math.round(n/20*100);
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('xp-txt').textContent=n+'/20';
+  document.getElementById('s-done').textContent=n;
+  document.getElementById('s-pct').textContent=pct+'%';
+}
+
+// ════════════════════════════════════════
+//   LEARN — TAB BUILD
+// ════════════════════════════════════════
+function buildLearnTabs(){
+  document.getElementById('learn-tabs').innerHTML=Object.entries(LESSONS).map(([k,v])=>`
+    <button class="ltab ${k===currentLearn?'on':''}" id="ltab-${k}" onclick="showLearnSubject('${k}')">${v.icon} ${v.name}</button>`).join('');
+}
+function showLearnSubject(k){
+  currentLearn=k; currentModule=0;
+  document.querySelectorAll('.ltab').forEach(b=>b.classList.remove('on'));
+  const el=document.getElementById('ltab-'+k);
+  if(el)el.classList.add('on');
+  renderLearnModule();
+}
+
+// ════════════════════════════════════════
+//   LEARN — MODULE RENDER
+// ════════════════════════════════════════
+function renderLearnModule(){
+  const sub=LESSONS[currentLearn];
+  const mod=sub.modules[currentModule];
+  const el=document.getElementById('learn-content');
+  el.innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+      ${sub.modules.map((m,i)=>`
+        <button class="btn ${i===currentModule?'btn-c':'btn-b'}" onclick="switchModule(${i})">${i+1}. ${m.title}</button>
+      `).join('')}
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-title">${sub.icon} ${mod.title}</div>
+      <div class="lesson-body">${mod.lesson}</div>
+    </div>
+    <div style="font-family:var(--fm);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin:18px 0 12px;display:flex;align-items:center;gap:10px;">
+      ⚡ Practice Activities <span style="flex:1;height:1px;background:var(--bord);display:inline-block;"></span>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;" id="act-tabs">
+      <button class="btn btn-d" onclick="showActivity('quiz')">🧠 Quiz</button>
+      <button class="btn btn-b" onclick="showActivity('fitb')">✏️ Fill in the Blank</button>
+      <button class="btn btn-b" onclick="showActivity('match')">🔗 Matching</button>
+    </div>
+    <div id="activity-area"></div>`;
+  showActivity('quiz');
+}
+
+function switchModule(i){ currentModule=i; renderLearnModule(); }
+
+// ════════════════════════════════════════
+//   ACTIVITY TABS
+// ════════════════════════════════════════
+function showActivity(type){
+  // update tab styles
+  document.querySelectorAll('#act-tabs .btn').forEach((b,i)=>{
+    const types=['quiz','fitb','match'];
+    b.className='btn '+(types[i]===type?'btn-d':'btn-b');
+  });
+  const mod=LESSONS[currentLearn].modules[currentModule];
+  const el=document.getElementById('activity-area');
+  if(type==='quiz') renderIQ(mod, el);
+  else if(type==='fitb') renderFITB(mod, el);
+  else renderMatch(mod, el);
+}
+
+// ═══ IN-APP QUIZ ═══
+function renderIQ(mod, el){
+  iqIdx=0; iqScore=0; iqDone=false; iqAnswers=[];
+  renderIQQuestion(mod, el);
+}
+function renderIQQuestion(mod, el){
+  if(iqIdx>=mod.quiz.length){ renderIQResult(mod, el); return; }
+  const q=mod.quiz[iqIdx]; const pct=Math.round((iqIdx/mod.quiz.length)*100);
+  el.innerHTML=`
+    <div class="iq-card">
+      <div class="iq-progress"><div class="iq-prog-fill" style="width:${pct}%"></div></div>
+      <div style="font-family:var(--fm);font-size:.6rem;color:var(--mu);margin-bottom:10px;">Question ${iqIdx+1} of ${mod.quiz.length}</div>
+      <div class="iq-q">${q.q}</div>
+      <div id="iq-opts">${q.opts.map((o,i)=>`<div class="iq-opt" id="iqo${i}" onclick="answerIQ(${i})">${o}</div>`).join('')}</div>
+      <div class="iq-explain hidden" id="iq-explain">${q.explain}</div>
+      <div class="iq-footer">
+        <button class="btn btn-a hidden" id="iq-next" onclick="iqNext()" style="">Next →</button>
+        <span class="iq-score" id="iq-score"></span>
+      </div>
+    </div>`;
+}
+window._iqMod=null;
+window._iqEl=null;
+function answerIQ(i){
+  const mod=LESSONS[currentLearn].modules[currentModule];
+  const q=mod.quiz[iqIdx];
+  document.querySelectorAll('.iq-opt').forEach(o=>o.classList.add('locked'));
+  if(i===q.ans){document.getElementById('iqo'+i).classList.add('correct'); iqScore++;}
+  else{document.getElementById('iqo'+i).classList.add('wrong'); document.getElementById('iqo'+q.ans).classList.add('correct');}
+  document.getElementById('iq-explain').style.display='block';
+  document.getElementById('iq-next').classList.remove('hidden');
+  document.getElementById('iq-score').textContent='Score: '+iqScore+'/'+(iqIdx+1);
+  window._iqMod=mod; window._iqEl=document.getElementById('activity-area');
+}
+function iqNext(){ iqIdx++; renderIQQuestion(window._iqMod, window._iqEl); }
+function renderIQResult(mod, el){
+  const pct=Math.round((iqScore/mod.quiz.length)*100);
+  const msg = pct===100?'🎉 Perfect score!':pct>=70?'👏 Well done!':pct>=50?'📚 Keep practising!':'💪 Review the lesson and try again!';
+  el.innerHTML=`
+    <div class="result-banner">
+      <div style="font-family:var(--fm);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);">Quiz Complete</div>
+      <div class="result-score" style="color:${pct>=70?'var(--a)':'var(--c)'}">${iqScore}/${mod.quiz.length}</div>
+      <div class="result-msg">${msg}</div>
+      <button class="btn btn-a" onclick="renderIQ(LESSONS[currentLearn].modules[currentModule], document.getElementById('activity-area'))">Retry Quiz</button>
+    </div>`;
+}
+
+// ═══ FILL IN THE BLANK ═══
+function renderFITB(mod, el){
+  el.innerHTML=`
+    <div class="iq-card">
+      <div style="font-family:var(--fm);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-bottom:14px;">Fill in the Blank</div>
+      ${mod.fitb.map((f,i)=>`
+        <div class="fitb-card">
+          <div class="fitb-sentence">${f.before}<input type="text" class="fitb-input" id="fitb${i}" placeholder="?" autocomplete="off">${f.after}</div>
+          <div class="fitb-result hidden" id="fitbr${i}"></div>
+        </div>`).join('')}
+      <button class="btn btn-a" onclick="checkFITB()" style="margin-top:8px;">Check Answers ✓</button>
+      <button class="btn btn-b" onclick="resetFITB()" style="margin-top:8px;">Reset</button>
+    </div>`;
+  window._fitbMod=mod;
+}
+function checkFITB(){
+  const mod=window._fitbMod||LESSONS[currentLearn].modules[currentModule];
+  let score=0;
+  mod.fitb.forEach((f,i)=>{
+    const inp=document.getElementById('fitb'+i);
+    const res=document.getElementById('fitbr'+i);
+    const val=inp.value.trim().toLowerCase();
+    const ans=f.blank.toLowerCase();
+    const correct=val===ans||val.includes(ans)||ans.includes(val);
+    if(correct){inp.classList.add('correct');inp.classList.remove('wrong');score++;}
+    else{inp.classList.add('wrong');inp.classList.remove('correct');}
+    res.style.display='block';
+    res.style.color=correct?'var(--a)':'var(--c)';
+    res.style.fontFamily='var(--fm)';res.style.fontSize='.68rem';
+    res.textContent=correct?'✓ Correct!':'✗ Answer: '+f.blank;
+  });
+}
+function resetFITB(){
+  document.querySelectorAll('.fitb-input').forEach(i=>{i.value='';i.className='fitb-input';});
+  document.querySelectorAll('.fitb-result').forEach(r=>r.style.display='none');
+}
+
+// ═══ MATCHING ═══
+function renderMatch(mod, el){
+  matchLeft=null; matchPairs=[]; matchMatched=[]; matchScore=0;
+  const m=mod.match;
+  // shuffle right side
+  const rightShuffled=[...m.right].map((r,i)=>({r,i})).sort(()=>Math.random()-.5);
+  el.innerHTML=`
+    <div class="iq-card">
+      <div style="font-family:var(--fm);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-bottom:14px;">Matching — connect left to right</div>
+      <div class="match-grid">
+        <div class="match-col" id="match-left">
+          ${m.left.map((l,i)=>`<div class="match-item" id="ml${i}" onclick="selectLeft(${i},'${l.replace(/'/g,"\\'")}')">${l}</div>`).join('')}
+        </div>
+        <div class="match-col" id="match-right">
+          ${rightShuffled.map((obj,i)=>`<div class="match-item" id="mr${obj.i}" data-correct="${obj.i}" onclick="selectRight(${obj.i},'${obj.r.replace(/'/g,"\\'")}')">${obj.r}</div>`).join('')}
+        </div>
+      </div>
+      <div style="font-family:var(--fm);font-size:.68rem;color:var(--mu);margin-top:8px;" id="match-status">Select an item on the left, then its match on the right.</div>
+      <button class="btn btn-b" style="margin-top:10px;" onclick="renderMatch(LESSONS[currentLearn].modules[currentModule], document.getElementById('activity-area'))">Reset</button>
+    </div>`;
+  window._matchMod=mod;
+}
+function selectLeft(i, label){
+  if(matchMatched.includes(i)) return;
+  matchLeft=i;
+  document.querySelectorAll('#match-left .match-item').forEach((el,idx)=>{
+    if(!matchMatched.includes(idx)) el.classList.remove('selected');
+  });
+  document.getElementById('ml'+i).classList.add('selected');
+  document.getElementById('match-status').textContent='Now select the matching item on the right.';
+}
+function selectRight(i, label){
+  if(matchLeft===null) return;
+  if(matchMatched.includes(matchLeft)) return;
+  const correct = matchLeft===i;
+  if(correct){
+    document.getElementById('ml'+matchLeft).classList.add('matched');
+    document.getElementById('ml'+matchLeft).classList.remove('selected');
+    document.getElementById('mr'+i).classList.add('matched');
+    matchMatched.push(matchLeft); matchScore++;
+    const mod=window._matchMod||LESSONS[currentLearn].modules[currentModule];
+    if(matchMatched.length===mod.match.left.length){
+      document.getElementById('match-status').textContent='🎉 Perfect! All matched!';
+    } else {
+      document.getElementById('match-status').textContent='✓ Correct! ('+matchScore+'/'+mod.match.left.length+' matched)';
+    }
+  } else {
+    document.getElementById('ml'+matchLeft).classList.add('wrong-flash');
+    document.getElementById('mr'+i).classList.add('wrong-flash');
+    setTimeout(()=>{
+      document.getElementById('ml'+matchLeft).classList.remove('wrong-flash','selected');
+      document.getElementById('mr'+i).classList.remove('wrong-flash');
+      document.getElementById('match-status').textContent='✗ Not a match. Try again.';
+    },400);
+  }
+  matchLeft=null;
+}
+
+// ════════════════════════════════════════
+//   SUBJECTS
+// ════════════════════════════════════════
+function buildSubjTabs(){
+  document.getElementById('stab-row').innerHTML=SUBJECTS.map(s=>`
+    <button class="stab ${s.id===currentSubj?'on':''}" id="stab-${s.id}" onclick="showSubject('${s.id}')">${s.icon} ${s.name}</button>`).join('');
+}
+function showSubject(id){
+  currentSubj=id; const s=SUBJECTS.find(x=>x.id===id);
+  document.getElementById('subj-content').innerHTML=`
+    <div class="subj-hero">
+      <div style="font-family:var(--fm);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-bottom:7px;">Subject Hub</div>
+      <div style="font-family:var(--fh);font-weight:800;font-size:1.35rem;margin-bottom:5px;">${s.icon} ${s.name}</div>
+      <div style="color:var(--mu);font-size:.87rem;">${s.desc}</div>
+    </div>
+    <div style="font-family:var(--fm);font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin-bottom:11px;">Best Free Resources Online</div>
+    <div class="sres-grid">
+      ${s.resources.map(r=>`
+        <a href="${r.url}" target="_blank" class="sres">
+          <div class="sres-name">🔗 ${r.name}</div>
+          <div class="sres-desc">${r.desc}</div>
+          <div class="sres-url">${r.url.replace('https://','').replace('http://','').split('/')[0]}</div>
+        </a>`).join('')}
+    </div>`;
+  document.querySelectorAll('.stab').forEach(b=>b.classList.toggle('on',b.id==='stab-'+id));
+}
+
+// ════════════════════════════════════════
+//   POMODORO
+// ════════════════════════════════════════
+function updatePomoDisplay(){const m=Math.floor(pomoTime/60),s=pomoTime%60;document.getElementById('pomo-face').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');document.getElementById('pomo-lbl').textContent=pomoLabel;}
+function togglePomo(){if(pomoRunning){clearInterval(pomoTimer);pomoRunning=false;document.getElementById('pomo-btn').textContent='Start';}else{pomoRunning=true;document.getElementById('pomo-btn').textContent='Pause';pomoTimer=setInterval(()=>{if(pomoTime<=0){clearInterval(pomoTimer);pomoRunning=false;document.getElementById('pomo-btn').textContent='Start';return;}pomoTime--;updatePomoDisplay();},1000);}}
+function resetPomo(){clearInterval(pomoTimer);pomoRunning=false;setPomo(25,'Focus Session');document.getElementById('pomo-btn').textContent='Start';}
+function setPomo(m,lbl){clearInterval(pomoTimer);pomoRunning=false;pomoTime=m*60;pomoLabel=lbl;updatePomoDisplay();document.getElementById('pomo-btn').textContent='Start';}
+
+// ════════════════════════════════════════
+//   FLASHCARDS
+// ════════════════════════════════════════
+function addCard(){const f=document.getElementById('fc-front').value.trim(),b=document.getElementById('fc-back').value.trim();if(!f||!b)return;cards.push({f,b});cardIdx=cards.length-1;cardFront=true;document.getElementById('fc-front').value='';document.getElementById('fc-back').value='';document.getElementById('fc-area').classList.remove('hidden');document.getElementById('fc-nav').classList.remove('hidden');renderCard();}
+function renderCard(){if(!cards.length)return;const c=cards[cardIdx];document.getElementById('fc-text').textContent=cardFront?c.f:c.b;document.getElementById('fc-ctr').textContent=(cardIdx+1)+' / '+cards.length+(cardFront?' · Front':' · Back');document.getElementById('fc-area').style.borderColor=cardFront?'var(--bord)':'var(--b)';}
+function flipCard(){cardFront=!cardFront;renderCard();}
+function nextCard(){cardIdx=(cardIdx+1)%cards.length;cardFront=true;renderCard();}
+function prevCard(){cardIdx=(cardIdx-1+cards.length)%cards.length;cardFront=true;renderCard();}
+function shuffleCards(){cards.sort(()=>Math.random()-.5);cardIdx=0;cardFront=true;renderCard();}
+
+// ════════════════════════════════════════
+//   NOTE SUMMARISER
+// ════════════════════════════════════════
+function summarise(){const txt=document.getElementById('note-in').value.trim();if(!txt)return;const sents=txt.split(/[.!?]+/).map(s=>s.trim()).filter(s=>s.length>20);const picked=sents.filter((_,i)=>i%2===0).slice(0,8);const out=document.getElementById('note-out');out.textContent=picked.map(s=>'• '+s.charAt(0).toUpperCase()+s.slice(1)).join('\n')||'• '+txt.substring(0,300);out.classList.remove('hidden');}
+
+// ════════════════════════════════════════
+//   GOALS
+// ════════════════════════════════════════
+function addGoal(){const v=document.getElementById('goal-in').value.trim();if(!v)return;goals.push({text:v,done:false});document.getElementById('goal-in').value='';saveGoals();renderGoals();}
+function toggleGoal(i){goals[i].done=!goals[i].done;saveGoals();renderGoals();}
+function deleteGoal(i){goals.splice(i,1);saveGoals();renderGoals();}
+function saveGoals(){localStorage.setItem('sb_goals',JSON.stringify(goals));}
+function loadGoals(){renderGoals();}
+function renderGoals(){const el=document.getElementById('goal-list');if(!goals.length){el.innerHTML='<div style="font-family:var(--fm);font-size:.65rem;color:var(--mu);text-align:center;padding:12px 0;">No goals yet</div>';return;}el.innerHTML=goals.map((g,i)=>`<div class="ck-item"><div class="ck-box ${g.done?'t':''}" onclick="toggleGoal(${i})">${g.done?'✓':''}</div><div class="ck-txt ${g.done?'t':''}">${g.text}</div><button onclick="deleteGoal(${i})" style="background:none;border:none;color:var(--mu);cursor:pointer;font-size:.78rem;margin-left:auto;padding:0 4px;">✕</button></div>`).join('');}
+
+// ════════════════════════════════════════
+//   GENERAL QUIZ (tools)
+// ════════════════════════════════════════
+function renderQ(){const q=shuffledQ[qIdx%shuffledQ.length];document.getElementById('qz-q').textContent=(qIdx+1)+'. '+q.q;document.getElementById('qz-opts').innerHTML=q.opts.map((o,i)=>`<div class="quiz-opt" onclick="answerQ(${i})">${o}</div>`).join('');document.getElementById('qz-score').textContent=qTotal>0?'Score: '+qScore+'/'+qTotal:'';qLocked=false;}
+function answerQ(i){if(qLocked)return;qLocked=true;qTotal++;const q=shuffledQ[qIdx%shuffledQ.length];const opts=document.querySelectorAll('.quiz-opt');if(i===q.ans){opts[i].classList.add('correct');qScore++;}else{opts[i].classList.add('wrong');opts[q.ans].classList.add('correct');}document.getElementById('qz-score').textContent='Score: '+qScore+'/'+qTotal;}
+function nextQ(){qIdx++;renderQ();}
+
+// ════════════════════════════════════════
+//   BOOT
+// ════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
